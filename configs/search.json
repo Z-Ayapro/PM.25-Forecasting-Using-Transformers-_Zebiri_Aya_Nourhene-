@@ -2,6 +2,6 @@
   "transformer_pm25": {"d_model": [32, 64, 128], "num_heads": [2, 4, 8], "num_layers": [1, 2, 3], "dropout": [0.0, 0.1, 0.2, 0.3], "learning_rate": [0.0001, 0.0005, 0.001]},
   "xgb_pm25": {"n_estimators": [100, 200, 500], "learning_rate": [0.01, 0.05, 0.1, 0.3], "max_depth": [3, 6, 9], "subsample": [0.7, 0.8, 0.9, 1.0]},
   "elasticnet_pm25": {"alpha": [0.001, 0.01, 0.1, 1, 10], "l1_ratio": [0.1, 0.3, 0.5, 0.7, 0.9]},
-  "budgets": {"full": {"trials": 50, "epochs": 60}, "reduced": {"trials": 15, "epochs": 60}, "smoke": {"trials": 2, "epochs": 2}},
+  "budgets": {"full": {"trials": 50, "epochs": 60}, "reduced": {"trials": 15, "epochs": 60}, "quick": {"trials": 5, "epochs": 15}, "smoke": {"trials": 2, "epochs": 2}},
   "training": {"batch_size": 256, "clip": 1.0, "patience": 8, "window": 14}
 }

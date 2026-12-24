@@ -7,6 +7,16 @@ table = lambda d: "| " + " | ".join(map(str, d.columns)) + " |\n|" + "---|" * d.
 fig = lambda n, t: f"![{t}](../figures/{n}.png)\n"
 
 
+def effect():
+    f = C.AUX / "outlier_effect.csv"; t = "## Effect of the treatment on the scores\n"
+    if not f.exists(): return t + "**NOT RUN**"
+    R = pd.read_csv(f); A = R.groupby(["model", "treatment"])[["rmse", "mae", "r2"]].mean().round(2).reset_index(); w = R.pivot(index=["model", "fold"], columns="treatment", values="rmse"); n = int((w["with treatment"] < w["without treatment"]).sum())
+    return t + f"""Two models with fixed settings were trained with and without the rule 0 < PM2.5 < 500, then scored on the same valid held-out samples (mean of the 5 temporal folds):
+
+{table(A)}
+RMSE is lower with the treatment in {n} of {len(w)} model-fold pairs. Without it, error codes such as -999 enter the PM2.5 history and the training target. The rule is therefore kept."""
+
+
 def main():
     D = pd.read_csv(C.RESULTS / "Exploratory_Data.csv").set_index("variable"); T = pd.read_csv(C.RESULTS / "Exploratory_temporal.csv"); P = T[T.variable == "pm25"]
     log, prov, m1, st, ex = read("cleaning_log.csv"), read("provenance.csv"), read("milestone1_checks.csv"), read("stations.csv"), read("extremes.csv"); u = read("unusual.csv", index_col=0).value; pv = prov.set_index("check").result
@@ -23,11 +33,11 @@ We work from the two source files (`pm25.csv`, `gee_features_daily.csv`) and che
 After cleaning: **{rows:,} station-days, {n} stations, {keep.site_id.nunique()} sites** (devices less than {C.SITE_KM:g} km apart form one site), from {dates('t_min').min():%Y-%m-%d} to {dates('t_max').max():%Y-%m-%d}. Latitude {keep.lat.min():.2f} to {keep.lat.max():.2f}, longitude {keep.lon.min():.2f} to {keep.lon.max():.2f}: all in the western Mediterranean region.
 
 {table(log.rename(columns=dict(step='step', rows_removed='rows removed', rows_left='rows left')))}
-{table(Q[['family', 'type', 'unit', 'min', 'median', 'mean', 'max', 'skewness']].reset_index())}
+{table(Q[['family', 'type', 'unit', 'min', 'median', 'mean', 'max', 'skewness']].map(lambda v: f'{v:.4g}' if isinstance(v, float) and abs(v) < 1000 else v if isinstance(v, str) else f'{v:.0f}').reset_index())}
 Provenance:
 
 {table(prov)}
-Regression checks against Milestone 1 (merged file, Milestone 1 rules):
+Comparison with our first Milestone 1 version (merged file, same rules as then):
 
 {table(m1)}
 {fig('10_station_map', 'Station map')}
@@ -36,8 +46,8 @@ Regression checks against Milestone 1 (merged file, Milestone 1 rules):
 - The satellite file never contains a missing AOD, but many days have no row at all. The most likely explanation is that cloudy days were dropped before we received the data. This is a hypothesis.
 - Gas values start after the Sentinel-5P launch, so their dates are plausible. The exact product and processing are unknown.
 - Many stations share the same weather pixel, so they are not independent in spatial validation.
-- All Milestone 1 counts are reproduced (the remaining differences are at most 1 in the last digit, probably rounding). The lag-1 autocorrelation of 0.38 came from an estimator that is pulled towards zero when days are missing. On true calendar lags it is much higher (table above).
-- Milestone 1 used predictors of the same day as the target. That is nowcasting, so it was not reused.
+- The counts of our first version are reproduced (the remaining differences are at most 1 in the last digit, probably rounding). The lag-1 autocorrelation of 0.38 came from an estimator that is pulled towards zero when days are missing. On true calendar lags it is much higher (table above).
+- Our first version used predictors of the same day as the target. That is nowcasting, so the pipeline was rebuilt for true forecasting.
 
 ## Decisions
 | Decision | Reason |
@@ -45,7 +55,7 @@ Regression checks against Milestone 1 (merged file, Milestone 1 rules):
 | Station = coordinates, name = label only | several names have more than one coordinate pair |
 | Drop stations with no satellite point within {C.MAX_MATCH_DEG}° | protocol §5.3.4 |
 | Drop stations with fewer than {C.MIN_VALID_DAYS} valid days | too few days to describe a station |
-| No input is derived from the target of day t+1 | checked by the leakage tests of phase 2 (NOT RUN yet) |
+| No input is derived from the target of day t+1 | checked by automatic leakage tests (`tests/test_phase2.py`) |
 
 Per-station dates, intervals and coverage: `Exploratory_temporal.csv` and `auxiliary/stations.csv`. The licence must be read on the dataset page: NOT VERIFIED.
 """
@@ -55,7 +65,7 @@ Per-station dates, intervals and coverage: `Exploratory_temporal.csv` and `auxil
 Counts by variable, station and month. PM2.5 is never imputed. A missing satellite row (all predictors absent) is separated from a missing gas value inside an existing row.
 
 ## Results
-{table(Q[['n_total', 'n_missing', 'pct_missing']].reset_index())}
+{table(Q[['n_total', 'n_missing', 'pct_missing']].round(1).reset_index())}
 {table(cover)}
 Share of station-days without a satellite row, by station: median {ms.AOD.median():.0f} %, from {ms.AOD.min():.0f} % to {ms.AOD.max():.0f} %. Missing days between the first and last PM2.5 record of a station: {P.pct_missing_intervals.mean():.0f} % on average.
 
@@ -71,7 +81,7 @@ Share of station-days without a satellite row, by station: median {ms.AOD.median
 | PM2.5 | keep valid days, never impute | instructor's rule |
 | NO2, CO, O3 | median of the training fold + indicators | structural missingness; no forward-fill |
 | Indicators | one for NO2 and CO, a second one for O3 | the first two are identical, O3 starts later |
-| AOD and weather | median of the training fold + satellite-row indicator | applies if days without satellite data are kept (choice pending) |
+| AOD and weather | median of the training fold + satellite-row indicator | days without satellite data are kept, so pollution episodes are not lost |
 """
     S["03_outliers"] = f"""# Step 3. Outliers
 
@@ -99,7 +109,7 @@ Likely episodes:
 | Keep and flag all other extremes | not proven errors; list in `auxiliary/extremes.csv` |
 | Report RMSE by pollution level | a few extreme days dominate RMSE |
 
-RMSE, MAE and R² with and without the treatment, on the same held-out samples: **NOT RUN** (needs the folds and models of phases 2 and 3).
+{effect()}
 """
     S["04_consistency"] = f"""# Step 4. Temporal and spatial consistency
 
@@ -141,7 +151,7 @@ Distributions by station, month and year; autocorrelation on true calendar lags;
 | Keep Gibraltar and report the test with and without it | atypical, but no documented error; excluding it after seeing its level would favour our score |
 | Start from a 14-day window, compare 7 and 30 on inner validation only | short memory in the PACF, weak but persistent ACF |
 | Keep repeated values | they may come from rounding; no documented error |
-| Features to build in phase 2: lags, 3- and 7-day statistics, cyclic day of year | ACF, seasonality |
+| Features to build: lags, 3- and 7-day statistics, cyclic day of year | ACF, seasonality |
 """
     out = C.ROOT / "reports/sections"; out.mkdir(parents=True, exist_ok=True)
     for k, v in S.items(): (out / f"{k}.md").write_text(v, encoding="utf-8")

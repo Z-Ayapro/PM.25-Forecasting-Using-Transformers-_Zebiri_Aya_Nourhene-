@@ -1,0 +1,48 @@
+{
+ "model": "xgb_pm25",
+ "scheme": "temporal",
+ "fold": 5,
+ "variant": "full",
+ "budget": "quick",
+ "n_train": 32648,
+ "n_validation": 17719,
+ "window": 14,
+ "started": "2026-12-24T22:42:07",
+ "hyperparameters": {
+  "n_estimators": 500,
+  "learning_rate": 0.01,
+  "max_depth": 6,
+  "subsample": 0.7
+ },
+ "epoch": 0,
+ "search_time_sec": 37.94286513328552,
+ "seeds": {
+  "42": {
+   "fit_time_sec": 17.0163893699646,
+   "inference_time_sec": 0.2769622802734375,
+   "model_size_mb": 2.084027,
+   "n_features": 57,
+   "n_trees": 500,
+   "rmse": 6.969499497787742
+  },
+  "43": {
+   "fit_time_sec": 16.375423908233643,
+   "inference_time_sec": 0.28644585609436035,
+   "model_size_mb": 2.077029,
+   "n_features": 57,
+   "n_trees": 500,
+   "rmse": 6.962116106449509
+  },
+  "44": {
+   "fit_time_sec": 17.007733821868896,
+   "inference_time_sec": 0.34427952766418457,
+   "model_size_mb": 2.064917,
+   "n_features": 57,
+   "n_trees": 500,
+   "rmse": 6.954166671554225
+  }
+ },
+ "search_wall_sec": 38.7959680557251,
+ "n_trials": 5,
+ "finished": "2026-12-24T22:43:40"
+}

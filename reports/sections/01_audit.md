@@ -19,15 +19,15 @@ After cleaning: **77,242 station-days, 108 stations, 85 sites** (devices less th
 
 | variable | family | type | unit | min | median | mean | max | skewness |
 |---|---|---|---|---|---|---|---|---|
-| pm25 | Target | numeric | µg/m³ | 0.00666667 | 7.94118 | 9.5212 | 484.981 | 14.7843 |
-| AOD | AOD | numeric | dimensionless | 0 | 0.1275 | 0.14768 | 5.475 | 7.27208 |
-| NO2 | NO2 | numeric | mol/m² | 2.2684e-05 | 8.71669e-05 | 9.24262e-05 | 0.00048314 | 2.0847 |
-| CO | CO | numeric | mol/m² | 0.0130575 | 0.0315356 | 0.0317238 | 0.0976131 | 1.46013 |
-| O3 | O3 | numeric | mol/m² | 0.103899 | 0.140975 | 0.14416 | 0.229322 | 1.16462 |
-| temperature_celsius | Meteorological | numeric | °C | -1.27905 | 18.3159 | 18.1501 | 34.8658 | -0.103124 |
-| pressure_mb | Meteorological | numeric | hPa | 930.317 | 997.471 | 994.109 | 1033.66 | -1.09425 |
-| wind_u | Meteorological | numeric | m/s | -11.0987 | 0.246419 | 0.395686 | 9.66165 | -0.173154 |
-| wind_v | Meteorological | numeric | m/s | -10.86 | 0.0263964 | -0.234451 | 8.48638 | -1.35222 |
+| pm25 | Target | numeric | µg/m³ | 0.006667 | 7.941 | 9.521 | 485 | 14.78 |
+| AOD | AOD | numeric | dimensionless | 0 | 0.1275 | 0.1477 | 5.475 | 7.272 |
+| NO2 | NO2 | numeric | mol/m² | 2.268e-05 | 8.717e-05 | 9.243e-05 | 0.0004831 | 2.085 |
+| CO | CO | numeric | mol/m² | 0.01306 | 0.03154 | 0.03172 | 0.09761 | 1.46 |
+| O3 | O3 | numeric | mol/m² | 0.1039 | 0.141 | 0.1442 | 0.2293 | 1.165 |
+| temperature_celsius | Meteorological | numeric | °C | -1.279 | 18.32 | 18.15 | 34.87 | -0.1031 |
+| pressure_mb | Meteorological | numeric | hPa | 930.3 | 997.5 | 994.1 | 1034 | -1.094 |
+| wind_u | Meteorological | numeric | m/s | -11.1 | 0.2464 | 0.3957 | 9.662 | -0.1732 |
+| wind_v | Meteorological | numeric | m/s | -10.86 | 0.0264 | -0.2345 | 8.486 | -1.352 |
 
 Provenance:
 
@@ -46,7 +46,7 @@ Provenance:
 | station names used by several coordinates | Barcelona (3), LA ALJORRA (2), MOLINA DE SEGURA (2), MOMPEAN (2), SAN BASILIO (2), Viladecavalls (2) | proven |
 | negative PM2.5 values other than -999 | 569, minimum -956.8 | daily means that include hourly -999 codes (hypothesis) |
 
-Regression checks against Milestone 1 (merged file, Milestone 1 rules):
+Comparison with our first Milestone 1 version (merged file, same rules as then):
 
 | check | recomputed | milestone1 |
 |---|---|---|
@@ -70,8 +70,8 @@ Regression checks against Milestone 1 (merged file, Milestone 1 rules):
 - The satellite file never contains a missing AOD, but many days have no row at all. The most likely explanation is that cloudy days were dropped before we received the data. This is a hypothesis.
 - Gas values start after the Sentinel-5P launch, so their dates are plausible. The exact product and processing are unknown.
 - Many stations share the same weather pixel, so they are not independent in spatial validation.
-- All Milestone 1 counts are reproduced (the remaining differences are at most 1 in the last digit, probably rounding). The lag-1 autocorrelation of 0.38 came from an estimator that is pulled towards zero when days are missing. On true calendar lags it is much higher (table above).
-- Milestone 1 used predictors of the same day as the target. That is nowcasting, so it was not reused.
+- The counts of our first version are reproduced (the remaining differences are at most 1 in the last digit, probably rounding). The lag-1 autocorrelation of 0.38 came from an estimator that is pulled towards zero when days are missing. On true calendar lags it is much higher (table above).
+- Our first version used predictors of the same day as the target. That is nowcasting, so the pipeline was rebuilt for true forecasting.
 
 ## Decisions
 | Decision | Reason |
@@ -79,6 +79,6 @@ Regression checks against Milestone 1 (merged file, Milestone 1 rules):
 | Station = coordinates, name = label only | several names have more than one coordinate pair |
 | Drop stations with no satellite point within 0.25° | protocol §5.3.4 |
 | Drop stations with fewer than 30 valid days | too few days to describe a station |
-| No input is derived from the target of day t+1 | checked by the leakage tests of phase 2 (NOT RUN yet) |
+| No input is derived from the target of day t+1 | checked by automatic leakage tests (`tests/test_phase2.py`) |
 
 Per-station dates, intervals and coverage: `Exploratory_temporal.csv` and `auxiliary/stations.csv`. The licence must be read on the dataset page: NOT VERIFIED.

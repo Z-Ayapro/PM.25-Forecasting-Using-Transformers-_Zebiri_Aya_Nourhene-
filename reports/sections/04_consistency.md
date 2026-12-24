@@ -43,4 +43,4 @@ Distributions by station, month and year; autocorrelation on true calendar lags;
 | Keep Gibraltar and report the test with and without it | atypical, but no documented error; excluding it after seeing its level would favour our score |
 | Start from a 14-day window, compare 7 and 30 on inner validation only | short memory in the PACF, weak but persistent ACF |
 | Keep repeated values | they may come from rounding; no documented error |
-| Features to build in phase 2: lags, 3- and 7-day statistics, cyclic day of year | ACF, seasonality |
+| Features to build: lags, 3- and 7-day statistics, cyclic day of year | ACF, seasonality |

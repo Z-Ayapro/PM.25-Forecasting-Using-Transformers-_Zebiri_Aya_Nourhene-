@@ -7,14 +7,14 @@ Counts by variable, station and month. PM2.5 is never imputed. A missing satelli
 | variable | n_total | n_missing | pct_missing |
 |---|---|---|---|
 | pm25 | 77242 | 0 | 0 |
-| AOD | 77242 | 30351 | 39.2934 |
-| NO2 | 77242 | 32758 | 42.4096 |
-| CO | 77242 | 32758 | 42.4096 |
-| O3 | 77242 | 32799 | 42.4626 |
-| temperature_celsius | 77242 | 30351 | 39.2934 |
-| pressure_mb | 77242 | 30351 | 39.2934 |
-| wind_u | 77242 | 30351 | 39.2934 |
-| wind_v | 77242 | 30351 | 39.2934 |
+| AOD | 77242 | 30351 | 39.3 |
+| NO2 | 77242 | 32758 | 42.4 |
+| CO | 77242 | 32758 | 42.4 |
+| O3 | 77242 | 32799 | 42.5 |
+| temperature_celsius | 77242 | 30351 | 39.3 |
+| pressure_mb | 77242 | 30351 | 39.3 |
+| wind_u | 77242 | 30351 | 39.3 |
+| wind_v | 77242 | 30351 | 39.3 |
 
 | PM2.5 level (µg/m³) | station-days | with satellite row (%) |
 |---|---|---|
@@ -39,4 +39,4 @@ Share of station-days without a satellite row, by station: median 38 %, from 19 
 | PM2.5 | keep valid days, never impute | instructor's rule |
 | NO2, CO, O3 | median of the training fold + indicators | structural missingness; no forward-fill |
 | Indicators | one for NO2 and CO, a second one for O3 | the first two are identical, O3 starts later |
-| AOD and weather | median of the training fold + satellite-row indicator | applies if days without satellite data are kept (choice pending) |
+| AOD and weather | median of the training fold + satellite-row indicator | days without satellite data are kept, so pollution episodes are not lost |

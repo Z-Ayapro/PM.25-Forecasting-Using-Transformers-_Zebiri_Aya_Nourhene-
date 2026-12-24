@@ -1,0 +1,25 @@
+{
+ "model": "persistence_pm25",
+ "scheme": "temporal",
+ "fold": 5,
+ "variant": "full",
+ "budget": "quick",
+ "n_train": 32648,
+ "n_validation": 17719,
+ "window": 14,
+ "started": "2026-12-24T22:41:25",
+ "hyperparameters": {},
+ "epoch": 0,
+ "search_time_sec": 0.0,
+ "seeds": {
+  "42": {
+   "fit_time_sec": 0.0,
+   "inference_time_sec": 0.0,
+   "model_size_mb": 0.0,
+   "n_parameters": 0,
+   "n_features": 1,
+   "rmse": 7.790850299322821
+  }
+ },
+ "finished": "2026-12-24T22:41:25"
+}

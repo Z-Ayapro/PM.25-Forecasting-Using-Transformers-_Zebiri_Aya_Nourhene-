@@ -48,4 +48,14 @@ Likely episodes:
 | Keep and flag all other extremes | not proven errors; list in `auxiliary/extremes.csv` |
 | Report RMSE by pollution level | a few extreme days dominate RMSE |
 
-RMSE, MAE and R² with and without the treatment, on the same held-out samples: **NOT RUN** (needs the folds and models of phases 2 and 3).
+## Effect of the treatment on the scores
+Two models with fixed settings were trained with and without the rule 0 < PM2.5 < 500, then scored on the same valid held-out samples (mean of the 5 temporal folds):
+
+| model | treatment | rmse | mae | r2 |
+|---|---|---|---|---|
+| elasticnet_pm25 | with treatment | 6.79 | 3.17 | 0.39 |
+| elasticnet_pm25 | without treatment | 7.61 | 4.32 | 0.2 |
+| xgb_pm25 | with treatment | 7.13 | 3.35 | 0.31 |
+| xgb_pm25 | without treatment | 13.4 | 3.91 | -3.39 |
+
+RMSE is lower with the treatment in 8 of 10 model-fold pairs. Without it, error codes such as -999 enter the PM2.5 history and the training target. The rule is therefore kept.

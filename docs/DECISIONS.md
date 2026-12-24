@@ -26,6 +26,8 @@ Numbers behind these decisions are in `results/BXX-YY/auxiliary/` and `reports/s
 | 21 | Batches | Batch of 256, computed in two halves whose gradients are added | same gradient, about 5 times faster for large models when 5 processes run together |
 | 22 | Window length | 7, 14 or 30 days compared once with one fixed configuration on the inner validation sets of the 5 temporal folds | limit: the inner set of a late fold overlaps the outer validation of an earlier fold, so this single choice is not perfectly nested |
 | 23 | Seeds | ElasticNet and persistence run once (deterministic); XGBoost and the Transformer use seeds 42, 43, 44 | repetitions would be identical |
+| 24 | Milestone 2 hand-in on 2026-12-24 | Separate PRELIMINARY run: temporal folds, 5 trials, at most 15 epochs, 14-day window. The full `reduced` run follows and replaces it with unchanged folds, samples, metrics and seeds | the deadline is the same evening and the full run needs a night |
+| 25 | Outlier treatment check | Fixed, untuned ElasticNet and XGBoost; same valid held-out samples | isolates the effect of the treatment |
 
 ## Disclosure: contact with the test period before phase 7
 - Before this version of the project, persistence and 7-day-mean RMSE were computed on 2025 and 2026 data in an abandoned attempt.

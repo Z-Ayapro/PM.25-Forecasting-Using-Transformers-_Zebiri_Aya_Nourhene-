@@ -14,3 +14,4 @@ TOKEN*
 results/smoke/
 results/**/optuna/
 *.tmp
+logs/
