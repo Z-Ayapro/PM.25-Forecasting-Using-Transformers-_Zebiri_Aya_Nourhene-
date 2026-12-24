@@ -13,7 +13,14 @@ Numbers behind these decisions are in `results/BXX-YY/auxiliary/` and `reports/s
 | 8 | ACF | Computed on calendar lags | the Milestone 1 value came from an estimator shrunk by gaps |
 | 9 | Gibraltar | Kept; the test will be reported with and without it | no documented error; exclusion after seeing it would favour our score |
 | 10 | `acf_lag24` | 24-day lag | daily data |
-| 11 | Dataset (all PM2.5 days, or only days with satellite data) | **PENDING** | changes the scientific conclusions |
+| 11 | Dataset (all PM2.5 days, or only days with satellite data) | **Option B: all valid PM2.5 days**, predictors missing on days without a satellite row | keeps the pollution episodes and longer histories |
+| 12 | Spatial folds | `GroupKFold(5)` on sites (stations less than 1 km apart stay together) instead of single stations | co-located or renamed devices in train and validation would leak; stations are still never shared |
+| 13 | Target date 2024-12-12 | Used in no fold and no training | 1-day gap before the test period |
+| 14 | Absent PM2.5 days inside a window | Masked for the Transformer; for tabular models NaN, then training median plus a flag | the target is never imputed; only a missing history feature is filled |
+| 15 | Channel absent or constant in training (gases in temporal fold 1) | Kept neutral in validation | the model never learned its meaning |
+| 16 | `knn_imputer` ablation | Skipped | gases are weakly related, are missing together, and have no value at all in fold 1 training, so there are no useful neighbours |
+| 17 | Fold files | Positions pointing to one list of sample_id, station and date | same information, much smaller files |
+| 18 | Inner temporal validation | **PENDING**: last 15 % of dates, or the last dates holding 15 % of samples | the first option is very small in fold 1 |
 
 ## Disclosure: contact with the test period before phase 7
 - Before this version of the project, persistence and 7-day-mean RMSE were computed on 2025 and 2026 data in an abandoned attempt.

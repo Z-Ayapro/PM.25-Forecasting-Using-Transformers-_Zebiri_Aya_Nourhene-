@@ -1,0 +1,4 @@
+partition,samples,first_target,last_target,stations,pct_with_satellite
+development,50403,2016-11-22,2024-12-11,86,60.6
+gap,51,2024-12-12,2024-12-12,51,47.1
+test,20456,2024-12-13,2026-04-16,79,60.6
