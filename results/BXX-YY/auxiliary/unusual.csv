@@ -1,0 +1,12 @@
+fact,value
+gibraltar_rows,64
+gibraltar_median,44.0
+gibraltar_first,2026-02-10
+gibraltar_last,2026-04-16
+stations_only_in_test,22
+rows_of_stations_only_in_test,4454
+jan_apr_2026_pct_above_25,6.96
+jan_apr_2026_pct_above_25_without_gibraltar,5.63
+jan_apr_2021_2025_max_pct_above_25,4.32
+constant_runs_of_5_days_or_more,31
+longest_constant_run_days,13

@@ -1,0 +1,13 @@
+check,recomputed,milestone1
+raw rows / columns / names,41718 / 15 / 94,41718 / 15 / 94
+exact / station+date duplicates,0 / 2,0 / 2
+PM2.5 <= 0 / >= 500,727 / 8,727 / 8
+clean rows / stations,40981 / 91,40981 / 91
+missing NO2 / CO / O3 (%),5.8 / 5.8 / 5.9,5.9 / 5.9 / 5.9
+rows exactly 1 day apart (%),67,67
+mean coverage (%),49,50
+median / mean / max,7.8 / 9.5 / 485,7.9 / 9.5 / 485
+skewness,17.8,17.8
+"mean lag-1 ACF, Milestone 1 formula (statsmodels conservative, shrunk by gaps)",0.38,0.38
+"mean lag-1 ACF, row lag",0.48,-
+"mean lag-1 ACF, calendar lag",0.60,-

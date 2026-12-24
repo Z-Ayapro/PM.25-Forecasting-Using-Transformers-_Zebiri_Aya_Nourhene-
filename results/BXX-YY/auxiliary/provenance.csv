@@ -1,0 +1,13 @@
+check,result,status
+merged file = inner join of pm25.csv and gee_features_daily.csv on date + exact coordinates,41718 joined rows vs 41718,proven
+satellite file: rows with missing AOD,0,proven
+satellite file: calendar days without any row,1031 of 3424,proven
+"satellite rows present, share of 100 points x days (%)",48.0,proven
+rows without AOD were dropped upstream (explains ~50 % coverage),consistent with the three lines above,hypothesis
+first date with NO2 / CO / O3,2018-09-16 / 2018-09-16 / 2018-11-11,proven; compatible with Sentinel-5P (launched October 2017)
+gas values missing after first O3 date,0,proven; zero cloud gaps suggests gap filling or dropped rows (hypothesis)
+rows where NO2/CO indicators differ from O3,0 / 311,proven
+station-days sharing all four weather values with another station (%),51.4,proven
+satellite points with distinct weather series,47,proven
+station names used by several coordinates,"Barcelona (3), LA ALJORRA (2), MOLINA DE SEGURA (2), MOMPEAN (2), SAN BASILIO (2), Viladecavalls (2)",proven
+negative PM2.5 values other than -999,"569, minimum -956.8",daily means that include hourly -999 codes (hypothesis)

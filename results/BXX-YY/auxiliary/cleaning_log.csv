@@ -1,0 +1,9 @@
+step,rows_removed,rows_left
+raw rows,0,88041
+exact duplicates,0,88041
+duplicate station and date,563,87478
+missing PM2.5,0,87478
+PM2.5 <= 0,2093,85385
+PM2.5 >= 500,19,85366
+station excluded: no satellite point within 0.25 deg,8061,77305
+station excluded: fewer than 30 valid days,63,77242
