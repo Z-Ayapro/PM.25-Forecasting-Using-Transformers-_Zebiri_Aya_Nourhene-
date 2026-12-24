@@ -20,7 +20,12 @@ Numbers behind these decisions are in `results/BXX-YY/auxiliary/` and `reports/s
 | 15 | Channel absent or constant in training (gases in temporal fold 1) | Kept neutral in validation | the model never learned its meaning |
 | 16 | `knn_imputer` ablation | Skipped | gases are weakly related, are missing together, and have no value at all in fold 1 training, so there are no useful neighbours |
 | 17 | Fold files | Positions pointing to one list of sample_id, station and date | same information, much smaller files |
-| 18 | Inner temporal validation | **PENDING**: last 15 % of dates, or the last dates holding 15 % of samples | the first option is very small in fold 1 |
+| 18 | Inner temporal validation | Last dates that hold 15 % of the samples (not 15 % of the dates) | 15 % of the dates leaves only 254 samples in fold 1; decided before any training |
+| 19 | `remove_lags_rolling` / `remove_pm25_history` | First: only day t is used, PM2.5 of day t included. Second: no PM2.5 input at all (station without a sensor) | makes the two variants different |
+| 20 | Training budget | `reduced`: 15 trials per search for the Transformer and XGBoost, full grid for ElasticNet. Fixed on 2026-12-24 before any cross-validation result | measured speed on this CPU gives roughly 6-7 h for `reduced` and more than 20 h for `full` |
+| 21 | Batches | Batch of 256, computed in two halves whose gradients are added | same gradient, about 5 times faster for large models when 5 processes run together |
+| 22 | Window length | 7, 14 or 30 days compared once with one fixed configuration on the inner validation sets of the 5 temporal folds | limit: the inner set of a late fold overlaps the outer validation of an earlier fold, so this single choice is not perfectly nested |
+| 23 | Seeds | ElasticNet and persistence run once (deterministic); XGBoost and the Transformer use seeds 42, 43, 44 | repetitions would be identical |
 
 ## Disclosure: contact with the test period before phase 7
 - Before this version of the project, persistence and 7-day-mean RMSE were computed on 2025 and 2026 data in an abandoned attempt.

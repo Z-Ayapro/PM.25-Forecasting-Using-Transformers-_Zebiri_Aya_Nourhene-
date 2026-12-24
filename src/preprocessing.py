@@ -26,6 +26,9 @@ class TabularPrep:
     """same rule for the tabular comparators; every PM2.5 history feature that can be absent also gets a flag"""
     def fit(self, F):
         self.columns = [c for c in F if F[c].nunique() > 1]; self.median = F[self.columns].median(); self.flags = [c for c in self.columns if c.startswith("pm25__") and F[c].isna().any()]
+        return self.fit_scaler(F)
+
+    def fit_scaler(self, F):
         Z = self._fill(F); self.mean, self.std = Z.mean(), Z.std(ddof=0).replace(0, 1); return self
 
     def _fill(self, F):

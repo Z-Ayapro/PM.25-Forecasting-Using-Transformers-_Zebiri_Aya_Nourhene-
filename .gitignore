@@ -11,3 +11,6 @@ data/processed/*
 *.pkl
 TOKEN*
 .env
+results/smoke/
+results/**/optuna/
+*.tmp

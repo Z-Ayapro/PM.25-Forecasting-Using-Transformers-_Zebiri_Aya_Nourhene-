@@ -17,10 +17,10 @@ def outer_folds(d):
 
 
 def inner_split(d, tr, scheme, share=.15):
-    """(inner-train, inner-validation) positions inside the training fold tr, mirroring the outer scheme"""
+    """(inner-train, inner-validation) positions inside the training fold tr, mirroring the outer scheme; temporal: the last dates that hold 15 % of the samples, after a 1-day gap"""
     q = d.iloc[tr]; r = np.random.default_rng(C.SEED)
     if scheme == "temporal":
-        u = np.sort(q.target_date.unique()); k = int(round(len(u) * (1 - share))); return tr[(q.target_date < u[k - 1]).values], tr[(q.target_date >= u[k]).values]
+        n = q.groupby("target_date").size(); u = n.index.values; k = int(np.argmax(n.cumsum().values > (1 - share) * len(q))); return tr[(q.target_date < u[k - 1]).values], tr[(q.target_date >= u[k]).values]
     if scheme == "spatial":
         n = q.site_id.value_counts(); val, total = set(), 0
         for g in r.permutation(np.sort(n.index)):

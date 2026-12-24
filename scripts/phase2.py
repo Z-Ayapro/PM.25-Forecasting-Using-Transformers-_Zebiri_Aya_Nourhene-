@@ -15,7 +15,7 @@ def main():
     K = pd.DataFrame([dict(pair=f"{a}~{b}", **{f"fold{i}": m.iloc[t][[a, b]].corr("spearman").iloc[0, 1] for i, (t, _) in enumerate(folds["temporal"], 1)}) for a, b in pairs]); v = K.filter(like="fold"); K["range"] = v.max(axis=1) - v.min(axis=1); K.round(3).to_csv(C.AUX / "gas_correlation_by_fold.csv", index=False); print(K.round(2).to_string())
     q15 = []
     for i, (t, _) in enumerate(folds["temporal"], 1):
-        n = d.iloc[t].groupby("target_date").size(); c = n.cumsum(); v = c[c > .85 * len(t)].index; q15.append(dict(fold=i, inner_validation_15pct_of_dates=len(S.inner_split(d, t, "temporal")[1]), inner_validation_15pct_of_samples=int(n[v].sum()), starts=v[0].date()))
+        n = d.iloc[t].groupby("target_date").size(); c = n.cumsum(); v = c[c > .85 * len(t)].index; q15.append(dict(fold=i, inner_validation_15pct_of_dates=int(n.iloc[int(round(len(n) * .85)):].sum()), inner_validation_15pct_of_samples=int(n[v].sum()), starts=v[0].date()))
     q15 = pd.DataFrame(q15); q15.to_csv(C.AUX / "inner_split_options.csv", index=False); print(q15)
     pix = x.drop_duplicates("station_id").set_index("station_id").point_id; n = [len(pd.unique(d.station_id[b])) for _, b in folds["spatial"]]; h = pd.DataFrame(dict(fold=range(1, 6), validation_stations=n, sharing_satellite_point_with_training=[int(pix[pd.unique(d.station_id[b])].isin(pix[pd.unique(d.station_id[a])]).sum()) for a, b in folds["spatial"]])); h.to_csv(C.AUX / "spatial_shared_points.csv", index=False)
     X, mask = F.windows(x, d, 14); Q = F.tabular(X, mask, d); R = pd.DataFrame({f"fold{i}": Q.iloc[t].corrwith(pd.Series(d.y.values[t], index=Q.index[t]), method="spearman") for i, (t, _) in enumerate(folds["temporal"], 1)})
