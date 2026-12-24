@@ -36,7 +36,7 @@ Mean over the folds available for all models (folds 1, 2, 3, 4, 5):
 ## Interpretation
 - Lowest mean RMSE on the common folds: **Transformer** (6.68 µg/m³).
 - The Transformer is 13.8 % better than persistence in RMSE. It also has a lower RMSE than ElasticNet and XGBoost in this preliminary run. No statistical test has been run, so small differences prove nothing.
-- **On MAE, the gain is almost zero:** 3.20 for the Transformer and 3.24 for persistence (MASE 1.00, where 1 means equal to persistence). The models mainly avoid very large errors; on ordinary days they are not clearly better than repeating the value of today.
+- **On MAE, the gain is almost zero:** 3.20 for the Transformer and 3.24 for persistence (MASE 1.00, where 1 means equal to persistence). The model avoids some large errors, but its average absolute error is about the same as when repeating the value of today.
 - Days above 50 µg/m³ are badly predicted by every model (RMSE 104 to 115). These few days, partly likely sensor errors, dominate RMSE, above all in fold 3.
 - MAPE is very high for all models because many PM2.5 values are close to zero. It should not be used to rank them.
 - Fold 3 (March 2021 to June 2022) is much harder for all models, because it contains 37 of the 54 values above 100 µg/m³ (step 3).
