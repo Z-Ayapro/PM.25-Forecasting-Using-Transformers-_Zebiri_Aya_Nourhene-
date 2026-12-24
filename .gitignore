@@ -1,0 +1,13 @@
+.venv/
+_old_attempt/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+*.pt
+*.pkl
+TOKEN*
+.env
