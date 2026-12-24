@@ -1,5 +1,5 @@
 # G19: next-day PM2.5 forecasting with a Transformer
-Master 1 Data Science, 2026-2027. Zebiri Aya Nourhene, Ziane Lydia. Supervisor: Ms. Bellatar.
+Master 1 Data Science, 2026-2027. Zebiri Aya Nourhene. Supervisor: Ms. Bellatar.
 
 At the end of day *t* we predict PM2.5 on day *t+1* at the same station, using only data dated up to *t*.
 

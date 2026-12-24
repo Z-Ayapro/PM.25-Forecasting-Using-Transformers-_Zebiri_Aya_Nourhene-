@@ -110,7 +110,7 @@ Transparency: the exploratory analysis describes the test period (levels, new st
 def main():
     note = "PRELIMINARY: 5 trials, at most 15 epochs"; body, L = results(note); g = pd.read_csv(C.AUX / "cleaning_log.csv"); st = pd.read_csv(C.AUX / "stations.csv")
     (C.ROOT / "reports/sections/09_preliminary_models.md").write_text(body, encoding="utf-8")
-    S = [Paragraph("Next-day PM2.5 forecasting at Mediterranean stations with a Transformer", ParagraphStyle("t", fontName="DB", fontSize=17, leading=23, textColor=NAVY, spaceAfter=6)), Paragraph("Report on Milestones 1 and 2 (preliminary model results). Group G19", ParagraphStyle("s", parent=P0, fontSize=11, leading=15)), Paragraph("Zebiri Aya Nourhene, Ziane Lydia. Supervisor: Ms. Bellatar. Master 1 Data Science, 2026-2027. 24 December 2026", P0), Spacer(1, 8)]
+    S = [Paragraph("Next-day PM2.5 forecasting at Mediterranean stations with a Transformer", ParagraphStyle("t", fontName="DB", fontSize=17, leading=23, textColor=NAVY, spaceAfter=6)), Paragraph("Report on Milestones 1 and 2 (preliminary model results). Group G19", ParagraphStyle("s", parent=P0, fontSize=11, leading=15)), Paragraph("Zebiri Aya Nourhene. Supervisor: Ms. Bellatar. Master 1 Data Science, 2026-2027. 24 December 2026", P0), Spacer(1, 8)]
     S += md(f"""## Summary
 - Task: at the end of day t, predict PM2.5 of day t+1 at the same station, using only data up to day t.
 - Data: {g.rows_left.iloc[-1]:,} valid station-days from {(st.status == 'retained').sum()} stations after cleaning. PM2.5 is never imputed.
@@ -121,7 +121,7 @@ def main():
     for i in ("01_audit", "02_missing_values", "03_outliers", "04_consistency", "05_preparation", "06_splits", "07_imputation", "08_features"): S += md((C.ROOT / f"reports/sections/{i}.md").read_text(encoding="utf-8"))
     S += md(body)
     def deco(c, d): c.setFont("D", 7); c.setFillColor(colors.HexColor("#777777")); c.drawString(1.8 * cm, 1 * cm, "G19, Transformer. Milestones 1 and 2, preliminary model results"); c.drawRightString(A4[0] - 1.8 * cm, 1 * cm, str(d.page))
-    SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.5 * cm, bottomMargin=1.6 * cm, title="PM2.5 forecasting, Milestones 1 and 2, G19", author="Zebiri Aya Nourhene, Ziane Lydia").build(S, onFirstPage=deco, onLaterPages=deco); print("report ok"); print(body[1000:4500])
+    SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.5 * cm, bottomMargin=1.6 * cm, title="PM2.5 forecasting, Milestones 1 and 2, G19", author="Zebiri Aya Nourhene").build(S, onFirstPage=deco, onLaterPages=deco); print("report ok"); print(body[1000:4500])
 
 
 if __name__ == "__main__": main()

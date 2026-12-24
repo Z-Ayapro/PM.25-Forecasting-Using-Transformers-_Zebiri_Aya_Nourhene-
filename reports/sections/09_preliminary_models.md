@@ -11,24 +11,32 @@ Four models on exactly the same samples: persistence (PM2.5 of tomorrow = today)
 | Persistence | 4.87 | 6.31 | 14.95 | 4.84 | 7.79 | 7.75 |
 | ElasticNet | 4.66 | 5.96 | 12.15 | 4.44 | 6.86 | 6.82 |
 | XGBoost | 5.56 | 6.00 | 11.55 | 4.70 | 6.96 | 6.95 |
-| Transformer | NOT RUN | NOT RUN | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| Transformer | 4.63 | 6.12 | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 
-Not finished: Transformer, fold 1, Transformer, fold 2, Transformer, fold 3, Transformer, fold 4, Transformer, fold 5.
+Not finished: Transformer, fold 3, Transformer, fold 4, Transformer, fold 5.
 
+Mean over the folds available for all models (folds 1, 2):
 
-
+| mean of common folds | rmse | mae | r2 | mase | smape | mape |
+|---|---|---|---|---|---|---|
+| Persistence | 5.586 | 2.983 | 0.453 | 1 | 39.134 | 55.703 |
+| ElasticNet | 5.314 | 3.177 | 0.506 | 1.064 | 48.46 | 180.018 |
+| XGBoost | 5.777 | 3.233 | 0.415 | 1.083 | 46.619 | 166.672 |
+| Transformer | 5.375 | 3.166 | 0.493 | 1.061 | 49.88 | 136.798 |
 
 | RMSE, mean ± std of 5 folds | temporal | spatial | random (diagnostic) |
 |---|---|---|---|
-| Persistence | 7.75 ± 4.20 | NOT RUN | NOT RUN |
-| ElasticNet | 6.82 ± 3.14 | NOT RUN | NOT RUN |
-| XGBoost | 6.95 ± 2.70 | NOT RUN | NOT RUN |
+| Persistence | 7.75 ± 4.20 | 8.26 ± 2.83 | 8.57 ± 1.22 |
+| ElasticNet | 6.82 ± 3.14 | 7.09 ± 1.95 | 7.26 ± 0.70 |
+| XGBoost | 6.95 ± 2.70 | 6.83 ± 1.95 | 7.01 ± 0.60 |
 | Transformer | NOT RUN | NOT RUN | NOT RUN |
 
 ![Preliminary results: RMSE by fold, and RMSE by pollution level on the common folds](../figures/20_preliminary_results.png)
 
 ## Interpretation
-
+- Lowest mean RMSE on the common folds: **ElasticNet** (5.31 µg/m³).
+- The Transformer is 3.8 % better than persistence in RMSE. It is **behind ElasticNet** in this preliminary run. No statistical test has been run, so small differences prove nothing.
+- Days above 50 µg/m³ are badly predicted by every model (RMSE 98 to 98). These few days, partly likely sensor errors, dominate RMSE, above all in fold 3.
 - Fold 3 (March 2021 to June 2022) is much harder for all models, because it contains 37 of the 54 values above 100 µg/m³ (step 3).
 
 ## Decisions
