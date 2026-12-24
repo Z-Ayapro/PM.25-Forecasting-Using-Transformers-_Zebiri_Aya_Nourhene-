@@ -63,7 +63,7 @@ def results(note):
     O = pd.DataFrame(O, columns=["RMSE, mean ± std of 5 folds", "temporal", "spatial", "random (diagnostic)"]); L = []
     if common:
         z = A.rmse; best = z.idxmin(); t, p = z["transformer_pm25"], z["persistence_pm25"]; others = [m for m in order[1:3] if z[m] < t]
-        L = [f"- Lowest mean RMSE on the common folds: **{NAMES[best]}** ({z[best]:.2f} µg/m³).", f"- The Transformer is {abs(100 * (t - p) / p):.1f} % {'better' if t < p else 'worse'} than persistence in RMSE." + (f" It is **behind {' and '.join(NAMES[m] for m in others)}** in this preliminary run." if others else " It also has a lower RMSE than ElasticNet and XGBoost in this preliminary run.") + " No statistical test has been run, so small differences prove nothing.", f"- Days above 50 µg/m³ are badly predicted by every model (RMSE {B.loc['gt50'].min():.0f} to {B.loc['gt50'].max():.0f}). These few days, partly likely sensor errors, dominate RMSE, above all in fold 3."]
+        L = [f"- Lowest mean RMSE on the common folds: **{NAMES[best]}** ({z[best]:.2f} µg/m³).", f"- The Transformer is {abs(100 * (t - p) / p):.1f} % {'better' if t < p else 'worse'} than persistence in RMSE." + (f" It is **behind {' and '.join(NAMES[m] for m in others)}** in this preliminary run." if others else " It also has a lower RMSE than ElasticNet and XGBoost in this preliminary run.") + " No statistical test has been run, so small differences prove nothing.", f"- **On MAE, the gain is almost zero:** {A.mae['transformer_pm25']:.2f} for the Transformer and {A.mae['persistence_pm25']:.2f} for persistence (MASE {A.mase['transformer_pm25']:.2f}, where 1 means equal to persistence). The models mainly avoid very large errors; on ordinary days they are not clearly better than repeating the value of today.", f"- Days above 50 µg/m³ are badly predicted by every model (RMSE {B.loc['gt50'].min():.0f} to {B.loc['gt50'].max():.0f}). These few days, partly likely sensor errors, dominate RMSE, above all in fold 3."]
     m2 = A.rename(index=NAMES).round(3).reset_index().rename(columns={"model": "mean of common folds"}) if common else pd.DataFrame()
     ex = pd.read_csv(C.AUX / "extremes.csv", parse_dates=["date"]); v = pd.read_csv(C.AUX / "fold_table.csv", parse_dates=["validation_from", "validation_to"]).query("scheme == 'temporal' and fold == 3").iloc[0]; in3 = int(ex.date.between(v.validation_from, v.validation_to).sum())
     return f"""# Step 9. Model training and optimisation (preliminary)
@@ -85,6 +85,7 @@ Four models on exactly the same samples: persistence (PM2.5 of tomorrow = today)
 
 ## Interpretation
 {chr(10).join(L)}
+- MAPE is very high for all models because many PM2.5 values are close to zero. It should not be used to rank them.
 - Fold 3 (March 2021 to June 2022) is much harder for all models, because it contains {in3} of the {len(ex)} values above 100 µg/m³ (step 3).
 
 ## Decisions
