@@ -1,0 +1,40 @@
+{
+ "window": 14,
+ "seeds": [
+  42,
+  43,
+  44
+ ],
+ "models": {
+  "elasticnet_pm25": {
+   "hyperparameters": {
+    "alpha": 0.01,
+    "l1_ratio": 0.9
+   },
+   "epoch": 0
+  },
+  "xgb_pm25": {
+   "hyperparameters": {
+    "n_estimators": 200,
+    "learning_rate": 0.01,
+    "max_depth": 3,
+    "subsample": 0.7
+   },
+   "epoch": 0
+  },
+  "transformer_pm25": {
+   "hyperparameters": {
+    "d_model": 32,
+    "num_heads": 4,
+    "num_layers": 1,
+    "dropout": 0.0,
+    "learning_rate": 0.001
+   },
+   "epoch": 3
+  },
+  "persistence_pm25": {
+   "hyperparameters": {},
+   "epoch": 0
+  }
+ }
+}

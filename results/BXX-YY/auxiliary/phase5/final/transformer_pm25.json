@@ -1,0 +1,44 @@
+{
+ "model": "transformer_pm25",
+ "budget": "reduced",
+ "search_time_sec": 4129.135712,
+ "n_trials": 15,
+ "top": [
+  {
+   "rank": 1,
+   "hyperparameters": {
+    "d_model": 32,
+    "num_heads": 4,
+    "num_layers": 1,
+    "dropout": 0.0,
+    "learning_rate": 0.001
+   },
+   "epoch": 3,
+   "inner_rmse": 8.600996466262671
+  },
+  {
+   "rank": 2,
+   "hyperparameters": {
+    "d_model": 32,
+    "num_heads": 2,
+    "num_layers": 1,
+    "dropout": 0.0,
+    "learning_rate": 0.001
+   },
+   "epoch": 3,
+   "inner_rmse": 8.602857211995863
+  },
+  {
+   "rank": 3,
+   "hyperparameters": {
+    "d_model": 32,
+    "num_heads": 2,
+    "num_layers": 2,
+    "dropout": 0.0,
+    "learning_rate": 0.001
+   },
+   "epoch": 3,
+   "inner_rmse": 8.606767076327499
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "model": "xgb_pm25",
+ "budget": "reduced",
+ "search_time_sec": 253.09901905059814,
+ "n_trials": 15,
+ "top": [
+  {
+   "rank": 1,
+   "hyperparameters": {
+    "n_estimators": 200,
+    "learning_rate": 0.01,
+    "max_depth": 3,
+    "subsample": 0.7
+   },
+   "epoch": 0,
+   "inner_rmse": 8.706105342374386
+  },
+  {
+   "rank": 2,
+   "hyperparameters": {
+    "n_estimators": 200,
+    "learning_rate": 0.1,
+    "max_depth": 3,
+    "subsample": 0.9
+   },
+   "epoch": 0,
+   "inner_rmse": 8.770967289561517
+  },
+  {
+   "rank": 3,
+   "hyperparameters": {
+    "n_estimators": 100,
+    "learning_rate": 0.01,
+    "max_depth": 3,
+    "subsample": 1.0
+   },
+   "epoch": 0,
+   "inner_rmse": 8.793113084883537
+  }
+ ]
+}
