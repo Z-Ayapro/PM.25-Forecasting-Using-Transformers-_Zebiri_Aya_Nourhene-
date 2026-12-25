@@ -1,0 +1,9 @@
+station,model,n,rmse,mae,bias
+known station,elasticnet_pm25,16069.0,5.0478,3.2894,-0.0767
+known station,persistence_pm25,16069.0,5.5786,3.4206,0.0138
+known station,transformer_pm25,16069.0,4.9231,3.2917,0.5443
+known station,xgb_pm25,16069.0,5.0152,3.268,-0.0378
+new station,elasticnet_pm25,4387.0,6.429,4.3539,-0.3693
+new station,persistence_pm25,4387.0,6.8634,4.3794,0.0383
+new station,transformer_pm25,4387.0,6.2464,4.2737,0.0075
+new station,xgb_pm25,4387.0,6.5128,4.3462,-0.5097

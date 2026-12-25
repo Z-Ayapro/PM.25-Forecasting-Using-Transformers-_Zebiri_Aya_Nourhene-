@@ -1,0 +1,17 @@
+season,model,n,rmse,mae,bias
+autumn,elasticnet_pm25,4075.0,4.6291,3.079,0.4308
+autumn,persistence_pm25,4075.0,5.1842,3.1455,-0.061
+autumn,transformer_pm25,4075.0,4.6251,3.1188,0.7397
+autumn,xgb_pm25,4075.0,4.6012,3.0616,0.4454
+spring,elasticnet_pm25,5136.0,4.8032,3.1247,0.1382
+spring,persistence_pm25,5136.0,5.4945,3.4469,0.0577
+spring,transformer_pm25,5136.0,4.8871,3.2077,0.4376
+spring,xgb_pm25,5136.0,4.9682,3.2125,0.2674
+summer,elasticnet_pm25,3937.0,4.353,2.9333,-0.3651
+summer,persistence_pm25,3937.0,4.4926,2.8849,0.0264
+summer,transformer_pm25,3937.0,4.2311,2.8557,0.026
+summer,xgb_pm25,3937.0,4.2335,2.8239,-0.5406
+winter,elasticnet_pm25,7308.0,6.5167,4.3534,-0.5312
+winter,persistence_pm25,7308.0,7.045,4.4196,0.0326
+winter,transformer_pm25,7308.0,6.1932,4.2716,0.4672
+winter,xgb_pm25,7308.0,6.4777,4.3087,-0.5342

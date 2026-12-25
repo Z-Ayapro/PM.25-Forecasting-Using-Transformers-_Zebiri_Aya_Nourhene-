@@ -15,7 +15,7 @@ def quiet():
 
 def run(function, jobs, workers=5):
     if sys.platform == "win32":
-        import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
+        import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000003)      # system and screen: on battery Windows sleeps when the screen goes off
     t = time.time(); bad = 0
     with ProcessPoolExecutor(workers, initializer=quiet) as pool:
         F = {pool.submit(function, *j): j for j in jobs}

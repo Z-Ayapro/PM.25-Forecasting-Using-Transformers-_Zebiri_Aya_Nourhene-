@@ -1,0 +1,53 @@
+"""make validate: checks the nine official CSV files (columns, vocabulary, missing values, duplicates, five folds, recomputed averages)."""
+import re, sys
+import numpy as np
+import pandas as pd
+from src import config as C
+
+SPEC = (C.ROOT / "docs/CSV_FORMAT.md").read_text(encoding="utf-8")
+FILES = ["Exploratory_Data", "Exploratory_temporal", "results", "hyperparameters", "feature_importance", "comparisons", "experiments", "ablation", "ranking_stability"]
+VOCAB = {("results", "dataset_split"): {"train", "validation", "test", "future_test"}, ("results", "cv_scheme"): {"temporal", "spatial", "random_diagnostic", "spatio_temporal_blocked"}, ("results", "cv_purpose"): {"selection", "diagnostic", "generalization"}, ("results", "niveau"): {"fold", "repetition", "global"}, ("results", "metric"): {"rmse", "mae", "r2", "mape", "smape", "nrmse", "mase"},
+         ("results", "robustness_variant"): {"reference", "hp_up", "hp_down", "seed_0", "seed_1", "seed_2"}, ("feature_importance", "method"): {"permutation"}, ("comparisons", "comparison_type"): {"paired_wilcoxon", "bootstrap_diff", "permutation", "optimism_gap_temporal", "optimism_gap_spatial", "horizon_wise"}, ("comparisons", "test_used"): {"wilcoxon", "permutation", "friedman", "diebold_mariano"},
+         ("comparisons", "effect_size_type"): {"wilcoxon_r", "cohens_d"}, ("comparisons", "correction_method"): {"holm"}, ("experiments", "search_strategy"): {"grid", "random", "optuna_tpe", "hyperband", "none"}, ("ablation", "ablation_axis"): {"feature_group", "preprocessing", "validation_scheme"}, ("ablation", "cv_scheme"): {"temporal", "spatial"},
+         ("ablation", "variant"): {"remove_AOD", "remove_NO2_CO_O3", "remove_meteo", "remove_calendar", "remove_lags_rolling", "remove_pm25_history", "log1p_target", "without_missing_indicator", "random_diagnostic"}, ("ranking_stability", "comparison_axis"): {"across_folds", "across_schemes", "across_models"}}
+GROUPS = {"G2", "G8", "G19", "BASE"}
+KEYS = dict(Exploratory_Data=["variable"], Exploratory_temporal=["variable", "node_id"], hyperparameters=["model_id", "cv_repetition", "cv_fold", "config_rank", "hyperparameter"], feature_importance=["model_id", "cv_fold", "feature"], comparisons=["comparison_id"], experiments=["model_id", "fold_file"], ablation=["model_id", "variant", "cv_scheme", "cv_fold", "random_state"], ranking_stability=["model_a", "model_b", "comparison_axis", "notes"],
+            results=["model_id", "dataset_split", "cv_scheme", "cv_purpose", "cv_repetition", "cv_fold", "niveau", "metric", "train_size", "config_rank", "robustness_variant", "notes"])
+FULL = dict(results=["model_id", "model_group", "dataset_split", "metric", "value", "n_samples"], hyperparameters=["value"], feature_importance=["importance", "rank"], comparisons=["mean_a", "mean_b", "delta"], ablation=["value", "delta_vs_full"], ranking_stability=["spearman_rho", "jaccard_top5"], experiments=["git_commit", "pipeline_hash", "start_time"], Exploratory_Data=["n_total"], Exploratory_temporal=["n_records"])
+
+
+def columns(n): return [c.strip() for c in re.search(rf"\*\*{n}\.csv\*\*: `([^`]+)`", SPEC)[1].split(",")]
+
+
+def check():
+    bad = []; D = {}
+    for n in FILES:
+        f = C.RESULTS / f"{n}.csv"
+        if not f.exists(): bad.append(f"{n}: file missing"); continue
+        raw = f.read_bytes(); raw.decode("utf-8"); d = D[n] = pd.read_csv(f)
+        if list(d.columns) != columns(n): bad.append(f"{n}: columns or order differ")
+        if not len(d): bad.append(f"{n}: empty")
+        if (k := d.duplicated(KEYS[n]).sum()): bad.append(f"{n}: {k} duplicated keys")
+        for c in FULL[n]:
+            if d[c].isna().any(): bad.append(f"{n}.{c}: {d[c].isna().sum()} missing values")
+        if "model_group" in d and not set(d.model_group.dropna()) <= GROUPS: bad.append(f"{n}: unknown model_group {set(d.model_group) - GROUPS}")
+        if np.isinf(d.select_dtypes("number")).any().any(): bad.append(f"{n}: infinite values")
+    for (n, c), v in VOCAB.items():
+        if n in D and not set(D[n][c].dropna()) <= v: bad.append(f"{n}.{c}: values outside the vocabulary: {set(D[n][c].dropna()) - v}")
+    if "results" in D:
+        r = D["results"]; v = r[(r.dataset_split == "validation") & (r.train_size == 1) & (r.robustness_variant == "reference") & r.config_rank.isna()]; a = v[v.niveau == "fold"]; g = v[v.niveau == "global"]
+        n = a.groupby(["model_id", "cv_scheme"]).cv_fold.nunique()
+        if len(n) != 12 or (n != 5).any(): bad.append("results: not 5 folds for every model and scheme")
+        m = a.groupby(["model_id", "cv_scheme", "metric", "cv_fold"]).value.mean().groupby(level=[0, 1, 2]).agg(["mean", "std"]); q = g.set_index(["model_id", "cv_scheme", "metric"])
+        if len(q) != len(m) or not np.allclose(q["value"], m["mean"].reindex(q.index), rtol=1e-4) or not np.allclose(q["std"], m["std"].reindex(q.index), rtol=1e-3): bad.append("results: averages cannot be recomputed from the folds")
+        s = a[a.cv_scheme != "x"].groupby(["cv_scheme", "cv_fold"]).n_samples.nunique()
+        if (s != 1).any(): bad.append("results: models scored on different numbers of samples")
+    if "feature_importance" in D and (D["feature_importance"].groupby("model_id").cv_fold.nunique() != 5).any(): bad.append("feature_importance: not 5 folds")
+    if "ablation" in D:
+        b = D["ablation"].query("ablation_axis != 'validation_scheme'"); x = b[b.cv_fold >= 0].groupby(["model_id", "variant", "cv_scheme", "cv_fold"]).delta_vs_full.mean().groupby(level=[0, 1, 2]).mean(); y = b[b.cv_fold == -1].set_index(["model_id", "variant", "cv_scheme"]).delta_vs_full
+        if not np.allclose(y, x.reindex(y.index), rtol=1e-3, atol=1e-4): bad.append("ablation: averages cannot be recomputed")
+    return bad, D
+
+
+if __name__ == "__main__":
+    bad, D = check(); [print(f"{n}.csv: {d.shape[0]} rows, {d.shape[1]} columns") for n, d in D.items()]; print("\n".join(["PROBLEM  " + b for b in bad]) if bad else "ALL CHECKS PASSED"); sys.exit(bool(bad))
