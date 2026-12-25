@@ -61,7 +61,45 @@ Cost of the search and training on our CPU (5 jobs in parallel; time when the PC
 
 # Step 10. Final evaluation
 
-**NOT RUN.** The test period (target dates from 2024-12-13) is used only once, after all model settings are frozen.
+## Methods
+One last search on the whole development set (inner temporal split) gave one configuration per model. These settings were frozen and committed. Each model was then trained on all development data and scored **once** on the test period, on 2026-12-25. A lock file refuses a second run.
+
+- ElasticNet: alpha = 0.01, l1_ratio = 0.9
+- XGBoost: n_estimators = 200, learning_rate = 0.01, max_depth = 3, subsample = 0.7
+- Transformer: d_model = 32, num_heads = 4, num_layers = 1, dropout = 0.0, learning_rate = 0.001, 3 epochs
+
+## Results
+| test, mean over seeds | rmse | mae | r2 | mase | smape | mape |
+|---|---|---|---|---|---|---|
+| Persistence | 5.878 | 3.626 | 0.374 | 1 | 38.696 | 57.837 |
+| ElasticNet | 5.374 | 3.518 | 0.476 | 0.97 | 37.523 | 73.917 |
+| XGBoost | 5.372 | 3.499 | 0.477 | 0.965 | 37.367 | 73.783 |
+| Transformer | 5.235 | 3.502 | 0.503 | 0.966 | 37.483 | 73.92 |
+
+
+| RMSE | Persistence | ElasticNet | XGBoost | Transformer | samples |
+|---|---|---|---|---|---|
+| whole test | 5.88 | 5.37 | 5.37 | 5.24 | 20,456 |
+| year 2025 | 5.56 | 4.98 | 4.91 | 4.86 | 15,511 |
+| without Gibraltar | 5.77 | 5.29 | 5.21 | 5.12 | 20,394 |
+
+
+| RMSE by observed PM2.5 | Persistence | ElasticNet | XGBoost | Transformer |
+|---|---|---|---|---|
+| below 10 | 4.50 | 3.68 | 3.66 | 4.00 |
+| 10 to 25 | 6.10 | 4.74 | 4.52 | 4.43 |
+| 25 to 50 | 12.59 | 14.89 | 14.91 | 13.11 |
+| above 50 | 32.57 | 38.15 | 41.70 | 38.42 |
+
+
+![RMSE of the four models for each month of the test period](../figures/21_final_test_by_month.png)
+
+## Interpretation
+- **Final test (once, 20,456 samples from 2024-12-13):** RMSE Transformer 5.24, XGBoost 5.37, ElasticNet 5.37, Persistence 5.88. The best model is **Transformer**; the Transformer is number 1 of 4 and 10.9 % better than persistence. MAE: Transformer 3.50, persistence 3.63.
+- **Polluted days are the weak point.** Lowest RMSE by observed level: below 10: XGBoost; 10 to 25: Transformer; 25 to 50: Persistence; above 50: Persistence. For the Transformer, the RMSE is 38.4 above 50 µg/m³, against 32.6 for persistence. The models should not be used alone to warn about pollution peaks.
+- The RMSE changes with the seed by a standard deviation of 0.030 for the Transformer and 0.002 for XGBoost.
+- The test period includes stations that do not exist in the development data, such as Gibraltar, where values are unusual. This is why the results are also given without it.
+- These differences have not been tested statistically yet (milestone 3).
 
 Transparency: the exploratory analysis describes the test period (levels, new stations), and an abandoned early attempt computed the errors of two simple rules on it (persistence and a 7-day mean). These facts were not used to choose any model setting.
 

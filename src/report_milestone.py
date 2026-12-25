@@ -141,6 +141,7 @@ One last search on the whole development set (inner temporal split) gave one con
 
 ## Interpretation
 {L[0]}
+- **Polluted days are the weak point.** Lowest RMSE by observed level: {'; '.join(f"{n}: {NAMES[a[f'rmse_{k}'].idxmin()]}" for k, n in (("lt10", "below 10"), ("10_25", "10 to 25"), ("25_50", "25 to 50"), ("gt50", "above 50")))}. For the Transformer, the RMSE is {a.loc['transformer_pm25', 'rmse_gt50']:.1f} above 50 µg/m³, against {a.loc['persistence_pm25', 'rmse_gt50']:.1f} for persistence. The models should not be used alone to warn about pollution peaks.
 - The RMSE changes with the seed by a standard deviation of {sd['transformer_pm25']:.3f} for the Transformer and {sd['xgb_pm25']:.3f} for XGBoost.
 - The test period includes stations that do not exist in the development data, such as Gibraltar, where values are unusual. This is why the results are also given without it.
 - These differences have not been tested statistically yet (milestone 3).
