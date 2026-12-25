@@ -1,0 +1,28 @@
+{
+ "model": "elasticnet_pm25",
+ "scheme": "temporal",
+ "fold": 5,
+ "variant": "remove_AOD",
+ "budget": "reduced",
+ "n_train": 32648,
+ "n_validation": 17719,
+ "window": 14,
+ "started": "2026-12-25T18:16:23",
+ "hyperparameters": {
+  "alpha": 0.01,
+  "l1_ratio": 0.7
+ },
+ "epoch": 0,
+ "search_time_sec": 0.0,
+ "seeds": {
+  "42": {
+   "fit_time_sec": 0.5558376312255859,
+   "inference_time_sec": 0.012305974960327148,
+   "model_size_mb": 0.000734,
+   "n_features": 54,
+   "n_parameters": 31,
+   "rmse": 6.86126165091701
+  }
+ },
+ "finished": "2026-12-25T18:16:25"
+}

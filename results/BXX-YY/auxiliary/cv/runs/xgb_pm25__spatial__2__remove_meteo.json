@@ -1,0 +1,46 @@
+{
+ "model": "xgb_pm25",
+ "scheme": "spatial",
+ "fold": 2,
+ "variant": "remove_meteo",
+ "budget": "reduced",
+ "n_train": 40354,
+ "n_validation": 10049,
+ "window": 14,
+ "started": "2026-12-25T18:08:57",
+ "hyperparameters": {
+  "n_estimators": 500,
+  "learning_rate": 0.3,
+  "max_depth": 6,
+  "subsample": 0.9
+ },
+ "epoch": 0,
+ "search_time_sec": 0.0,
+ "seeds": {
+  "42": {
+   "fit_time_sec": 17.25186324119568,
+   "inference_time_sec": 0.1936626434326172,
+   "model_size_mb": 2.24469,
+   "n_features": 45,
+   "n_trees": 500,
+   "rmse": 5.352114928113406
+  },
+  "43": {
+   "fit_time_sec": 17.48115873336792,
+   "inference_time_sec": 0.20286154747009277,
+   "model_size_mb": 2.244903,
+   "n_features": 45,
+   "n_trees": 500,
+   "rmse": 5.671847625409353
+  },
+  "44": {
+   "fit_time_sec": 17.327046394348145,
+   "inference_time_sec": 0.15688800811767578,
+   "model_size_mb": 2.231771,
+   "n_features": 45,
+   "n_trees": 500,
+   "rmse": 5.402428305782939
+  }
+ },
+ "finished": "2026-12-25T18:09:52"
+}

@@ -1,0 +1,17 @@
+{
+ "rank": 3,
+ "variant": "seed_0",
+ "parameter": null,
+ "hyperparameters": {
+  "d_model": 32,
+  "num_heads": 2,
+  "num_layers": 2,
+  "dropout": 0.0,
+  "learning_rate": 0.001
+ },
+ "seed": 42,
+ "rmse": 8.606767076327499,
+ "epoch": 3,
+ "n_validation": 7561,
+ "fit_time_sec": 147.30467700958252
+}

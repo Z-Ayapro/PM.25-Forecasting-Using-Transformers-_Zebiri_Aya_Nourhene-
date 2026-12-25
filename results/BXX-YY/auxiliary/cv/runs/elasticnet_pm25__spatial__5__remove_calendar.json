@@ -1,0 +1,28 @@
+{
+ "model": "elasticnet_pm25",
+ "scheme": "spatial",
+ "fold": 5,
+ "variant": "remove_calendar",
+ "budget": "reduced",
+ "n_train": 40311,
+ "n_validation": 10092,
+ "window": 14,
+ "started": "2026-12-25T18:17:05",
+ "hyperparameters": {
+  "alpha": 0.01,
+  "l1_ratio": 0.9
+ },
+ "epoch": 0,
+ "search_time_sec": 0.0,
+ "seeds": {
+  "42": {
+   "fit_time_sec": 0.29421448707580566,
+   "inference_time_sec": 0.00650334358215332,
+   "model_size_mb": 0.000738,
+   "n_features": 55,
+   "n_parameters": 29,
+   "rmse": 5.073100629138516
+  }
+ },
+ "finished": "2026-12-25T18:17:06"
+}

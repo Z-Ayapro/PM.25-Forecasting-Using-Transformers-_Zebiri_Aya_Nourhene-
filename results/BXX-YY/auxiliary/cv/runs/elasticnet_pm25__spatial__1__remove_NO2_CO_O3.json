@@ -1,0 +1,28 @@
+{
+ "model": "elasticnet_pm25",
+ "scheme": "spatial",
+ "fold": 1,
+ "variant": "remove_NO2_CO_O3",
+ "budget": "reduced",
+ "n_train": 40347,
+ "n_validation": 10056,
+ "window": 14,
+ "started": "2026-12-25T18:16:57",
+ "hyperparameters": {
+  "alpha": 0.1,
+  "l1_ratio": 0.1
+ },
+ "epoch": 0,
+ "search_time_sec": 0.0,
+ "seeds": {
+  "42": {
+   "fit_time_sec": 0.3166539669036865,
+   "inference_time_sec": 0.007701873779296875,
+   "model_size_mb": 0.000702,
+   "n_features": 46,
+   "n_parameters": 28,
+   "rmse": 7.154630819378637
+  }
+ },
+ "finished": "2026-12-25T18:16:58"
+}

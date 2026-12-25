@@ -1,0 +1,46 @@
+{
+ "model": "xgb_pm25",
+ "scheme": "spatial",
+ "fold": 3,
+ "variant": "remove_NO2_CO_O3",
+ "budget": "reduced",
+ "n_train": 40292,
+ "n_validation": 10111,
+ "window": 14,
+ "started": "2026-12-25T18:06:30",
+ "hyperparameters": {
+  "n_estimators": 500,
+  "learning_rate": 0.1,
+  "max_depth": 9,
+  "subsample": 1.0
+ },
+ "epoch": 0,
+ "search_time_sec": 0.0,
+ "seeds": {
+  "42": {
+   "fit_time_sec": 42.31481862068176,
+   "inference_time_sec": 0.4418647289276123,
+   "model_size_mb": 9.749244,
+   "n_features": 46,
+   "n_trees": 500,
+   "rmse": 7.993277699847206
+  },
+  "43": {
+   "fit_time_sec": 42.746628761291504,
+   "inference_time_sec": 0.41318321228027344,
+   "model_size_mb": 9.749237,
+   "n_features": 46,
+   "n_trees": 500,
+   "rmse": 7.993277699847206
+  },
+  "44": {
+   "fit_time_sec": 42.01342296600342,
+   "inference_time_sec": 0.44794201850891113,
+   "model_size_mb": 9.749223,
+   "n_features": 46,
+   "n_trees": 500,
+   "rmse": 7.993277699847206
+  }
+ },
+ "finished": "2026-12-25T18:08:41"
+}

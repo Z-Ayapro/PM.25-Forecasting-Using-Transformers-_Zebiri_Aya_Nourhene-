@@ -1,0 +1,47 @@
+{
+ "model": "transformer_pm25",
+ "scheme": "temporal",
+ "fold": 4,
+ "variant": "remove_pm25_history",
+ "budget": "reduced",
+ "n_train": 21982,
+ "n_validation": 10693,
+ "window": 14,
+ "started": "2026-12-25T15:03:32",
+ "hyperparameters": {
+  "d_model": 64,
+  "num_heads": 8,
+  "num_layers": 1,
+  "dropout": 0.0,
+  "learning_rate": 0.0005
+ },
+ "epoch": 7,
+ "search_time_sec": 0.0,
+ "seeds": {
+  "42": {
+   "fit_time_sec": 56.19774031639099,
+   "inference_time_sec": 1.3225195407867432,
+   "n_parameters": 42689,
+   "model_size_mb": 0.170756,
+   "n_features": 13,
+   "rmse": 6.587229700115108
+  },
+  "43": {
+   "fit_time_sec": 55.673431158065796,
+   "inference_time_sec": 1.2834219932556152,
+   "n_parameters": 42689,
+   "model_size_mb": 0.170756,
+   "n_features": 13,
+   "rmse": 6.446173304774324
+  },
+  "44": {
+   "fit_time_sec": 57.699514865875244,
+   "inference_time_sec": 1.332292079925537,
+   "n_parameters": 42689,
+   "model_size_mb": 0.170756,
+   "n_features": 13,
+   "rmse": 6.619885115173793
+  }
+ },
+ "finished": "2026-12-25T15:06:27"
+}

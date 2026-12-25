@@ -1,0 +1,47 @@
+{
+ "model": "transformer_pm25",
+ "scheme": "temporal",
+ "fold": 4,
+ "variant": "remove_NO2_CO_O3",
+ "budget": "reduced",
+ "n_train": 21982,
+ "n_validation": 10693,
+ "window": 14,
+ "started": "2026-12-25T14:29:35",
+ "hyperparameters": {
+  "d_model": 64,
+  "num_heads": 8,
+  "num_layers": 1,
+  "dropout": 0.0,
+  "learning_rate": 0.0005
+ },
+ "epoch": 7,
+ "search_time_sec": 0.0,
+ "seeds": {
+  "42": {
+   "fit_time_sec": 44.42037582397461,
+   "inference_time_sec": 1.2533290386199951,
+   "n_parameters": 42433,
+   "model_size_mb": 0.169732,
+   "n_features": 9,
+   "rmse": 4.412504518656093
+  },
+  "43": {
+   "fit_time_sec": 43.41180205345154,
+   "inference_time_sec": 1.068033218383789,
+   "n_parameters": 42433,
+   "model_size_mb": 0.169732,
+   "n_features": 9,
+   "rmse": 4.554071461051363
+  },
+  "44": {
+   "fit_time_sec": 43.790297746658325,
+   "inference_time_sec": 1.2560055255889893,
+   "n_parameters": 42433,
+   "model_size_mb": 0.169732,
+   "n_features": 9,
+   "rmse": 4.4175044918852056
+  }
+ },
+ "finished": "2026-12-25T14:31:51"
+}

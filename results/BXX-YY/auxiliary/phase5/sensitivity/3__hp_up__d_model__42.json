@@ -1,0 +1,17 @@
+{
+ "rank": 3,
+ "variant": "hp_up",
+ "parameter": "d_model",
+ "hyperparameters": {
+  "d_model": 64,
+  "num_heads": 2,
+  "num_layers": 2,
+  "dropout": 0.0,
+  "learning_rate": 0.001
+ },
+ "seed": 42,
+ "rmse": 8.622177960286358,
+ "epoch": 1,
+ "n_validation": 7561,
+ "fit_time_sec": 171.52920532226562
+}
