@@ -1,0 +1,25 @@
+model_a,model_b,axis,notes,rho,jaccard_top3,jaccard_top5
+xgb_pm25,xgb_pm25,across_folds,temporal folds: mean of the 10 pairs of folds,0.367,0.41,0.5238
+xgb_pm25,xgb_pm25,across_folds,spatial folds: mean of the 10 pairs of folds,0.5891,0.68,0.5298
+xgb_pm25,xgb_pm25,across_folds,standard folds: mean of the 10 pairs of folds,0.6691,1,0.5952
+transformer_pm25,transformer_pm25,across_folds,temporal folds: mean of the 10 pairs of folds,0.4412,0.41,0.506
+transformer_pm25,transformer_pm25,across_folds,spatial folds: mean of the 10 pairs of folds,0.74,0.49,0.6762
+transformer_pm25,transformer_pm25,across_folds,standard folds: mean of the 10 pairs of folds,0.6355,0.8,0.5571
+elasticnet_pm25,elasticnet_pm25,across_folds,temporal folds: mean of the 10 pairs of folds,0.5307,0.53,0.4821
+elasticnet_pm25,elasticnet_pm25,across_folds,spatial folds: mean of the 10 pairs of folds,0.8362,0.8,0.7667
+elasticnet_pm25,elasticnet_pm25,across_folds,standard folds: mean of the 10 pairs of folds,0.8051,0.6,0.5512
+xgb_pm25,xgb_pm25,across_schemes,"mean importance, temporal against spatial",0.5091,0.5,0.4286
+xgb_pm25,xgb_pm25,across_schemes,"mean importance, temporal against standard",0.4364,0.5,0.4286
+xgb_pm25,xgb_pm25,across_schemes,"mean importance, spatial against standard",0.6091,1,0.6667
+transformer_pm25,transformer_pm25,across_schemes,"mean importance, temporal against spatial",0.5636,0.2,0.4286
+transformer_pm25,transformer_pm25,across_schemes,"mean importance, temporal against standard",0.6545,1,0.4286
+transformer_pm25,transformer_pm25,across_schemes,"mean importance, spatial against standard",0.8455,0.2,1
+elasticnet_pm25,elasticnet_pm25,across_schemes,"mean importance, temporal against spatial",0.9364,1,1
+elasticnet_pm25,elasticnet_pm25,across_schemes,"mean importance, temporal against standard",0.9545,1,1
+elasticnet_pm25,elasticnet_pm25,across_schemes,"mean importance, spatial against standard",0.9727,1,1
+xgb_pm25,transformer_pm25,across_models,"mean importance, temporal folds",0.6091,0.5,0.6667
+xgb_pm25,transformer_pm25,across_models,"mean importance, spatial folds",0.4,0.5,0.4286
+xgb_pm25,elasticnet_pm25,across_models,"mean importance, temporal folds",0.3545,0.5,0.4286
+xgb_pm25,elasticnet_pm25,across_models,"mean importance, spatial folds",-0.02727,0.2,0.25
+transformer_pm25,elasticnet_pm25,across_models,"mean importance, temporal folds",0.2727,0.5,0.4286
+transformer_pm25,elasticnet_pm25,across_models,"mean importance, spatial folds",0.4,0.2,0.4286

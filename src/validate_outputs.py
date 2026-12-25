@@ -50,4 +50,7 @@ def check():
 
 
 if __name__ == "__main__":
-    bad, D = check(); [print(f"{n}.csv: {d.shape[0]} rows, {d.shape[1]} columns") for n, d in D.items()]; print("\n".join(["PROBLEM  " + b for b in bad]) if bad else "ALL CHECKS PASSED"); sys.exit(bool(bad))
+    import shutil
+    bad, D = check()
+    if not bad: (C.ROOT / "results/consolidated").mkdir(exist_ok=True); [shutil.copy(C.RESULTS / f"{n}.csv", C.ROOT / f"results/consolidated/{C.BINOME_ID}_{n}.csv") for n in FILES]
+    [print(f"{n}.csv: {d.shape[0]} rows, {d.shape[1]} columns") for n, d in D.items()]; print("\n".join(["PROBLEM  " + b for b in bad]) if bad else "ALL CHECKS PASSED"); sys.exit(bool(bad))

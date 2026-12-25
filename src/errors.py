@@ -46,9 +46,9 @@ def ablation():
         for i, m in enumerate(list(NAMES)[1:]):
             q = A[(A.model_id == m) & (A.cv_scheme == s) & (A.ablation_axis != "validation_scheme")].set_index("variant").reindex(O); y = np.arange(len(O)) + (i - 1) * .25; g = q.delta_vs_full.abs() < 100
             a.errorbar(q.delta_vs_full[g], y[g], xerr=[(q.delta_vs_full - q.delta_ci_lower)[g], (q.delta_ci_upper - q.delta_vs_full)[g]], fmt="o", ms=5, lw=1.5, color=COL[m], label=NAMES[m])
-            for j in np.where((q.delta_vs_full >= 100).values)[0]: a.text(2.2, y[j], "ElasticNet: explodes", va="center", fontsize=7, color=INK)
+            for j in np.where((q.delta_vs_full >= 100).values)[0]: a.text(.45, y[j], "ElasticNet: error explodes (fold 3)", va="center", fontsize=7, color=INK)
         a.axvline(0, color=INK, lw=.8); a.set(title=f"Change of RMSE, {s} folds (µg/m³)", yticks=range(len(O)), yticklabels=[o.replace("_", " ") for o in O])
-    ax[0].invert_yaxis(); ax[0].legend(fontsize=8, loc="lower right"); save(f, "23_ablation"); return A
+    ax[0].invert_yaxis(); ax[0].legend(fontsize=8, loc="center right"); save(f, "23_ablation"); return A
 
 
 def explain():
@@ -56,9 +56,12 @@ def explain():
     I = pd.read_csv(C.AUX / "feature_importance_by_scheme.csv"); V = I[I.scheme == "temporal"].groupby(["feature", "model_id"]).importance.agg(["mean", "std"]).unstack(); o = V["mean"].mean(axis=1).sort_values(ascending=False).index; rest = [b for b in o if b != "pm25"]; f, ax = plt.subplots(1, 2, figsize=(12, 3.8), gridspec_kw={"width_ratios": [1, 2.4]})
     for i, m in enumerate(list(NAMES)[1:]):
         ax[0].bar(i, V["mean"][m]["pm25"], .6, color=COL[m], yerr=V["std"][m]["pm25"], ecolor=MUTED); ax[1].barh(np.arange(len(rest)) + (i - 1) * .27, V["mean"][m][rest], .25, color=COL[m], label=NAMES[m], xerr=V["std"][m][rest], error_kw=dict(ecolor=MUTED, lw=.8))
-    ax[0].set(title="PM2.5 history", xticks=range(3), xticklabels=list(NAMES.values())[1:], ylabel="increase of RMSE (µg/m³)"); ax[1].set(title="All other variables (different scale)", yticks=range(len(rest)), yticklabels=[b.replace("_", " ") for b in rest], xlabel="increase of RMSE when shuffled (µg/m³); bars: std of 5 folds"); ax[1].invert_yaxis(); ax[1].legend(fontsize=8); save(f, "24_importance")
+    ax[0].set(title="PM2.5 history", xticks=range(3), xticklabels=list(NAMES.values())[1:], ylabel="increase of RMSE (µg/m³)"); ax[1].set(title="All other variables (different scale)", yticks=range(len(rest)), yticklabels=[b.replace("_", " ") for b in rest], xlabel="increase of RMSE when shuffled (µg/m³); bars: std of 5 folds"); ax[1].invert_yaxis(); ax[1].legend(fontsize=8, loc="lower right"); save(f, "24_importance")
     L = pd.concat([pd.read_csv(C.AUX / f"explain/local_{m}.csv") for m in list(NAMES)[1:]]); K = [k for k in L.case.unique() if not k.startswith("largest error")]; f, ax = plt.subplots(1, len(K), figsize=(14, 3.6), sharey=True)
     for a, k in zip(ax, K):
         for i, m in enumerate(list(NAMES)[1:]): q = L[(L.case == k) & (L.model == m)].iloc[0]; a.barh(np.arange(len(BASE)) + (i - 1) * .27, [q[f"effect_{b}"] for b in BASE], .25, color=COL[m], label=NAMES[m])
         a.axvline(0, color=INK, lw=.8); a.set(title=f"{k}: {q.observed:.0f} (today {q.today:.0f})", yticks=range(len(BASE)), yticklabels=[b.replace("_", " ") for b in BASE])
     ax[0].invert_yaxis(); ax[0].legend(fontsize=7); ax[len(K) // 2].set_xlabel("effect on the prediction (µg/m³)"); save(f, "27_local_cases"); L.round(3).to_csv(C.AUX / "local_cases.csv", index=False); return V, L
+
+
+if __name__ == "__main__": analysis(); robustness(); ablation(); explain(); print("figures ok")

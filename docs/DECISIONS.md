@@ -30,6 +30,12 @@ Numbers behind these decisions are in `results/BXX-YY/auxiliary/` and `reports/s
 | 25 | Outlier treatment check | Fixed, untuned ElasticNet and XGBoost; same valid held-out samples | isolates the effect of the treatment |
 | 26 | Input window | 14 days (inner RMSE 5.314; 7 days 5.325; 30 days 5.336) | lowest inner error; the differences are negligible |
 | 27 | Order of work | The single final test runs right after the final search, before importance and CV tests | milestone 2 is needed first; settings are frozen and committed before the test, and later analyses change no setting |
+| 28 | Final test | Run once on 2026-12-25 with commit c328ac5; lock file written | settings frozen and committed first |
+| 29 | Tests on the test period | Daily mean losses, HAC lag 7, blocks of 7 days, 10,000 permutations, Holm over 6 pairs; false alarm rate checked on simulated noise (5 to 6 %) | station-days are not independent |
+| 30 | CSV vocabulary | Diebold-Mariano rows use comparison_type `bootstrap_diff` and test_used `diebold_mariano`; variants `remove_pm25_history` and `without_missing_indicator`; persistence search_strategy `none` | no matching value in the specification |
+| 31 | Importance | 5 repeats, seed 42 model; gases are absent from training in temporal fold 1, so their importance there is 0 | same method for the three models |
+| 32 | log1p with ElasticNet | Kept in ablation.csv although fold 3 explodes | an honest negative result |
+| 33 | Not done | horizons 3 and 7, SHAP | optional in the brief |
 
 ## Disclosure: contact with the test period before phase 7
 - Before this version of the project, persistence and 7-day-mean RMSE were computed on 2025 and 2026 data in an abandoned attempt.

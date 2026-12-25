@@ -3,12 +3,19 @@ Master 1 Data Science, 2026-2027. Zebiri Aya Nourhene. Supervisor: Ms. Bellatar.
 
 At the end of day *t* we predict PM2.5 on day *t+1* at the same station, using only data dated up to *t*.
 
-**Status:** milestones 1 and 2 are done: data preparation, nested cross-validation of four models, and the single final test (`results/BXX-YY/test_lock.json`). Report: `reports/Report_Milestones_1_2_G19.pdf`. Statistical tests and explainability (milestone 3): NOT RUN.
+**Status:** milestones 1, 2 and 3 are done.
+
+| RMSE (µg/m³) | Transformer | XGBoost | ElasticNet | Persistence |
+|---|---|---|---|---|
+| final test, run once | 5.24 | 5.37 | 5.37 | 5.88 |
+
+- Final report: `reports/Final_Report_G19.pdf`. Details of steps 1 to 10: `reports/Report_Milestones_1_2_G19.pdf`.
+- Slides with notes: `presentation/Slides_G19.pptx`.
 
 ## Run
 1. Put `pm25.csv`, `gee_features_daily.csv` and `combined_gee_pm25.csv` in `data/raw/` (not committed).
 2. `make setup`, `make eda`, `make folds`, `make test`. Without `make`, run the commands written in the `Makefile`.
-3. `make train` (cross-validation, about 7 hours on our CPU), `make robustness` (includes the final search), `make report`.
+3. `make train` (cross-validation, about 7 hours on our CPU), `make robustness` (includes the final search), `make explain`, `make stats`, `make report`, `make validate`.
 4. The final test is `make test-final`. It has already been run and a lock file refuses a second run.
 
 Outputs: `results/BXX-YY/` (CSV files), `reports/figures/`, `reports/sections/`. `BXX-YY` is a placeholder for the binome ID.

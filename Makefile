@@ -1,6 +1,6 @@
 PY ?= .venv/Scripts/python.exe
 
-.PHONY: setup eda folds test train robustness test-final report
+.PHONY: setup eda folds test train robustness test-final report smoke ablation explain stats validate all
 setup:
 	uv venv --python 3.14 .venv
 	uv pip install --python .venv -r requirements.txt
@@ -18,5 +18,18 @@ robustness:
 	$(PY) scripts/run_phase5.py sensitivity
 test-final:
 	$(PY) scripts/final_test.py run
+smoke:
+	$(PY) scripts/phase3.py smoke
+ablation: robustness
+explain:
+	$(PY) scripts/explain.py
+stats:
+	$(PY) -m src.stats
+	$(PY) -m src.errors
 report:
 	$(PY) -m src.report_milestone
+	$(PY) -m src.report_final
+	$(PY) -m src.slides
+validate:
+	$(PY) -m src.validate_outputs
+all: eda folds train robustness explain stats report validate

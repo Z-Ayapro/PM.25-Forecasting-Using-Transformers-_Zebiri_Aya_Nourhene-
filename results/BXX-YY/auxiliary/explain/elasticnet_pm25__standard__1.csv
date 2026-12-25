@@ -1,0 +1,12 @@
+model,scheme,fold,feature,importance,std,rmse_full,rank
+elasticnet_pm25,standard,1,pm25,2.3316774149996573,0.02511147058232092,7.187374366251767,1
+elasticnet_pm25,standard,1,AOD,0.0,0.0,7.187374366251767,3
+elasticnet_pm25,standard,1,NO2,0.014074919683705112,0.0009931347809957118,7.187374366251767,2
+elasticnet_pm25,standard,1,CO,0.0,0.0,7.187374366251767,4
+elasticnet_pm25,standard,1,O3,0.0,0.0,7.187374366251767,5
+elasticnet_pm25,standard,1,temperature_celsius,0.0,0.0,7.187374366251767,6
+elasticnet_pm25,standard,1,pressure_mb,0.0,0.0,7.187374366251767,7
+elasticnet_pm25,standard,1,wind_u,0.0,0.0,7.187374366251767,8
+elasticnet_pm25,standard,1,wind_v,0.0,0.0,7.187374366251767,9
+elasticnet_pm25,standard,1,calendar,0.0,0.0,7.187374366251767,10
+elasticnet_pm25,standard,1,missing_indicators,0.0,0.0,7.187374366251767,11

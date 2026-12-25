@@ -66,4 +66,4 @@ All features come from the 14 days ending on day t. Absent days are never bridge
 | Other predictors: today, yesterday, 7-day mean | the 7-day mean is missing much less often than the value of today |
 | Sine and cosine of the day of year | known in advance; seasonality |
 
-The usefulness of each group will be measured by the ablation study: NOT RUN.
+The usefulness of each group is measured by the ablation study (milestone 3, `ablation.csv`).
