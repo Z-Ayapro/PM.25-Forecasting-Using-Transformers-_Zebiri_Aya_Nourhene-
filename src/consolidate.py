@@ -31,6 +31,19 @@ def summary(R, metrics=MAIN):
     return F, pd.DataFrame(A)
 
 
+def test_rows(row):
+    """rows of the single final test (dataset_split future_test); empty until the test has been run"""
+    f = C.AUX / "test/scores.csv"; O = []
+    if not f.exists(): return O
+    Q = pd.read_csv(f).query("part == 'all'"); I = pd.read_csv(C.AUX / "test/runs.csv").set_index(["model", "seed"])
+    for r in Q.itertuples():
+        i = I.loc[(r.model, r.seed)]
+        for k in MAIN: O.append(dict(row(r.model, "temporal", cv_repetition=r.seed - 42, cv_fold=-1, niveau="repetition", metric=k, is_primary=k == "rmse", value=getattr(r, k), n_samples=r.n, baseline_metric_value=Q[Q.model == "persistence_pm25"].mae.iloc[0] if k == "mase" else np.nan, random_state=r.seed, **{c: i.get(c) for c in ("fit_time_sec", "inference_time_sec", "model_size_mb", "n_parameters", "n_trees", "n_features")}), dataset_split="future_test", fold_file=None, notes="single final test, trained on all development data"))
+    for m, q in Q.groupby("model"):
+        for k in MAIN: O.append(dict(row(m, "temporal", cv_repetition=-1, cv_fold=-1, niveau="global", metric=k, is_primary=k == "rmse", value=q[k].mean(), std=q[k].std(ddof=1) if len(q) > 1 else np.nan, n_samples=int(q.n.iloc[0])), dataset_split="future_test", fold_file=None, notes="single final test; mean and std over seeds"))
+    return O
+
+
 def official(src, note):
     runs, R = load(src); F, S = summary(R); J = {(r["model"], r["scheme"], r["fold"]): r for r in runs}; O = []
     def row(m, s, **k): return dict(model_id=m, model_group=GROUP[m][0], model_family=GROUP[m][1], dataset_split="validation", cv_scheme=CV[s], cv_purpose="diagnostic" if s == "standard" else "generalization", train_size=1.0, horizon_step=1, robustness_variant="reference", seed_group="seed_set_A", hardware=HARDWARE, fold_file=f"folds_{s}.json", notes=note, **k)
@@ -38,7 +51,7 @@ def official(src, note):
         j = J[r.model, r.scheme, r.fold]; i = j["seeds"][str(r.seed)]
         for k in MAIN: O.append(row(r.model, r.scheme, cv_repetition=r.seed - 42, cv_fold=r.fold - 1, niveau="fold", metric=k, is_primary=k == "rmse", value=getattr(r, k), n_samples=r.n, baseline_metric_value=r.persistence_mae if k == "mase" else np.nan, random_state=r.seed, search_time_sec=j["search_time_sec"], **{c: i.get(c) for c in ("fit_time_sec", "inference_time_sec", "model_size_mb", "n_parameters", "n_trees", "n_features")}))
     for r in S.itertuples(): O.append(row(r.model, r.scheme, cv_repetition=-1, cv_fold=-1, niveau="global", metric=r.metric, is_primary=r.metric == "rmse", value=r.mean, std=r.std, ci_lower=r.ci_lower, ci_upper=r.ci_upper, n_samples=int(R[(R.model == r.model) & (R.scheme == r.scheme)].drop_duplicates("fold").n.sum())))
-    O = pd.DataFrame(O).reindex(columns=COLS)
+    O = pd.DataFrame(O + test_rows(row)).reindex(columns=COLS)
     for c in ("n_parameters", "n_trees", "n_features", "random_state"): O[c] = O[c].astype("Int64")
     O.to_csv(C.RESULTS / "results.csv", index=False, float_format="%.6g")
     H = [dict(model_id=r["model"], model_group=GROUP[r["model"]][0], cv_repetition=0, cv_fold=r["fold"] - 1, config_rank=1, is_selected=True, hyperparameter=k, value=v, scheme=r["scheme"]) for r in runs for k, v in list(r["hyperparameters"].items()) + ([("epochs", r["epoch"]), ("window_size", r["window"])] if r["model"] == "transformer_pm25" else [])]

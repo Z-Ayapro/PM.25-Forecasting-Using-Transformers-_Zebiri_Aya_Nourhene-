@@ -28,6 +28,8 @@ Numbers behind these decisions are in `results/BXX-YY/auxiliary/` and `reports/s
 | 23 | Seeds | ElasticNet and persistence run once (deterministic); XGBoost and the Transformer use seeds 42, 43, 44 | repetitions would be identical |
 | 24 | Milestone 2 hand-in on 2026-12-24 | Separate PRELIMINARY run: temporal folds, 5 trials, at most 15 epochs, 14-day window. The full `reduced` run follows and replaces it with unchanged folds, samples, metrics and seeds | the deadline is the same evening and the full run needs a night |
 | 25 | Outlier treatment check | Fixed, untuned ElasticNet and XGBoost; same valid held-out samples | isolates the effect of the treatment |
+| 26 | Input window | 14 days (inner RMSE 5.314; 7 days 5.325; 30 days 5.336) | lowest inner error; the differences are negligible |
+| 27 | Order of work | The single final test runs right after the final search, before importance and CV tests | milestone 2 is needed first; settings are frozen and committed before the test, and later analyses change no setting |
 
 ## Disclosure: contact with the test period before phase 7
 - Before this version of the project, persistence and 7-day-mean RMSE were computed on 2025 and 2026 data in an abandoned attempt.

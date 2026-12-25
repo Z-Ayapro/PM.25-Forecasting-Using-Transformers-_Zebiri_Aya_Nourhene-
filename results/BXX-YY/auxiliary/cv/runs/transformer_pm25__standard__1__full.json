@@ -1,0 +1,49 @@
+{
+ "model": "transformer_pm25",
+ "scheme": "standard",
+ "fold": 1,
+ "variant": "full",
+ "budget": "reduced",
+ "n_train": 40322,
+ "n_validation": 10081,
+ "window": 14,
+ "started": "2026-12-25T10:00:27",
+ "hyperparameters": {
+  "d_model": 64,
+  "num_heads": 8,
+  "num_layers": 1,
+  "dropout": 0.0,
+  "learning_rate": 0.0005
+ },
+ "epoch": 16,
+ "search_time_sec": 6250.838603000001,
+ "seeds": {
+  "42": {
+   "fit_time_sec": 196.37122464179993,
+   "inference_time_sec": 1.1383991241455078,
+   "n_parameters": 42753,
+   "model_size_mb": 0.171012,
+   "n_features": 14,
+   "rmse": 6.811750668888765
+  },
+  "43": {
+   "fit_time_sec": 195.42005968093872,
+   "inference_time_sec": 1.258359670639038,
+   "n_parameters": 42753,
+   "model_size_mb": 0.171012,
+   "n_features": 14,
+   "rmse": 6.845896108271729
+  },
+  "44": {
+   "fit_time_sec": 196.25637698173523,
+   "inference_time_sec": 1.1657979488372803,
+   "n_parameters": 42753,
+   "model_size_mb": 0.171012,
+   "n_features": 14,
+   "rmse": 6.867885346314996
+  }
+ },
+ "search_wall_sec": 6251.758372068405,
+ "n_trials": 15,
+ "finished": "2026-12-25T11:54:31"
+}

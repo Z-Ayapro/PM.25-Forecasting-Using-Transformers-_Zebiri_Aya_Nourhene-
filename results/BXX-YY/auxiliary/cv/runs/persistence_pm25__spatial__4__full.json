@@ -1,0 +1,25 @@
+{
+ "model": "persistence_pm25",
+ "scheme": "spatial",
+ "fold": 4,
+ "variant": "full",
+ "budget": "reduced",
+ "n_train": 40308,
+ "n_validation": 10095,
+ "window": 14,
+ "started": "2026-12-24T23:33:59",
+ "hyperparameters": {},
+ "epoch": 0,
+ "search_time_sec": 0.0,
+ "seeds": {
+  "42": {
+   "fit_time_sec": 0.0,
+   "inference_time_sec": 0.0,
+   "model_size_mb": 0.0,
+   "n_parameters": 0,
+   "n_features": 1,
+   "rmse": 11.866416256832922
+  }
+ },
+ "finished": "2026-12-24T23:33:59"
+}

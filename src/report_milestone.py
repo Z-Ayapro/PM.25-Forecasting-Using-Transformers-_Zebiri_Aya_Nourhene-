@@ -1,5 +1,5 @@
-"""Milestones 1 and 2 report (PDF). Text of steps 1-8 comes from reports/sections; the results come from the preliminary runs. Missing runs are written NOT RUN."""
-import re, sys
+"""Milestones 1 and 2 report (PDF). Text of steps 1-8 comes from reports/sections; the results come from the saved cross-validation and final test files. Missing runs are written NOT RUN."""
+import json, re, sys
 import numpy as np
 import pandas as pd
 from reportlab.lib import colors
@@ -14,7 +14,7 @@ from src import config as C, consolidate as K, metrics as M
 from src.sections_phase1 import table
 from src.plot_style import *
 
-SRC = C.AUX / "preliminary"; OUT = C.ROOT / "reports/Report_Milestones_1_2_G19.pdf"; NAMES = dict(persistence_pm25="Persistence", elasticnet_pm25="ElasticNet", xgb_pm25="XGBoost", transformer_pm25="Transformer"); COL = dict(zip(NAMES, ("#777777", AQUA, ORANGE, BLUE)))
+SRC = C.AUX / "cv"; TEST = C.AUX / "test"; OUT = C.ROOT / "reports/Report_Milestones_1_2_G19.pdf"; NAMES = dict(persistence_pm25="Persistence", elasticnet_pm25="ElasticNet", xgb_pm25="XGBoost", transformer_pm25="Transformer"); COL = dict(zip(NAMES, ("#777777", AQUA, ORANGE, BLUE)))
 _f = os.path.join(os.path.dirname(matplotlib.__file__), "mpl-data/fonts/ttf/")
 for n, f in (("D", "DejaVuSans"), ("DB", "DejaVuSans-Bold"), ("DI", "DejaVuSans-Oblique"), ("DM", "DejaVuSansMono")): pdfmetrics.registerFont(TTFont(n, _f + f + ".ttf"))
 pdfmetrics.registerFontFamily("D", normal="D", bold="DB", italic="DI", boldItalic="DB"); NAVY = colors.HexColor("#1f4e79"); W = A4[0] - 3.6 * cm
@@ -54,34 +54,47 @@ def results(note):
         P = [pd.read_parquet(p) for k in common if (p := SRC / "predictions" / f"{m}__temporal__{k}__full.parquet").exists()]
         if P: q = pd.concat(P).groupby("sample_id")[["y", "y_pred", "pm25_origin"]].mean(); Q[m] = q; s = M.scores(q.y, q.y_pred, q.pm25_origin); B[m] = pd.Series({k: s[f"rmse_{k}"] for k in M.LEVELS})
     for i, m in enumerate(order): ax[1].bar(np.arange(4) + (i - 1.5) * .2, B[m], .18, color=COL[m])
-    ax[1].set(title="RMSE by PM2.5 level (log scale)", yscale="log", xticks=range(4), xticklabels=["<10", "10-25", "25-50", ">50"], xlabel="observed PM2.5 (µg/m³)"); save(f, "20_preliminary_results"); T.round(4).to_csv(C.AUX / "preliminary_temporal_rmse.csv"); B.round(3).to_csv(C.AUX / "preliminary_rmse_by_level.csv")
+    ax[1].set(title="RMSE by PM2.5 level (log scale)", yscale="log", xticks=range(4), xticklabels=["<10", "10-25", "25-50", ">50"], xlabel="observed PM2.5 (µg/m³)"); save(f, "20_cv_results"); T.round(4).to_csv(C.AUX / "cv_temporal_rmse.csv"); B.round(3).to_csv(C.AUX / "cv_rmse_by_level.csv")
     O = []
     for m in order:
         r = [NAMES[m]]
         for s in ("temporal", "spatial", "standard"): q = S[(S.model == m) & (S.scheme == s) & (S.metric == "rmse")]; r.append(f"{q['mean'].iloc[0]:.2f} ± {q['std'].iloc[0]:.2f}" if len(q) and q.folds.iloc[0] == 5 else "NOT RUN")
         O.append(r)
-    O = pd.DataFrame(O, columns=["RMSE, mean ± std of 5 folds", "temporal", "spatial", "random (diagnostic)"]); L = []
-    if common:
-        z = A.rmse; best = z.idxmin(); t, p = z["transformer_pm25"], z["persistence_pm25"]; others = [m for m in order[1:3] if z[m] < t]
-        L = [f"- Lowest mean RMSE on the common folds: **{NAMES[best]}** ({z[best]:.2f} µg/m³).", f"- The Transformer is {abs(100 * (t - p) / p):.1f} % {'better' if t < p else 'worse'} than persistence in RMSE." + (f" It is **behind {' and '.join(NAMES[m] for m in others)}** in this preliminary run." if others else " It also has a lower RMSE than ElasticNet and XGBoost in this preliminary run.") + " No statistical test has been run, so small differences prove nothing.", f"- **On MAE, the gain is almost zero:** {A.mae['transformer_pm25']:.2f} for the Transformer and {A.mae['persistence_pm25']:.2f} for persistence (MASE {A.mase['transformer_pm25']:.2f}, where 1 means equal to persistence). The model avoids some large errors, but its average absolute error is about the same as when repeating the value of today.", f"- Days above 50 µg/m³ are badly predicted by every model (RMSE {B.loc['gt50'].min():.0f} to {B.loc['gt50'].max():.0f}). These few days, partly likely sensor errors, dominate RMSE, above all in fold 3."]
-    m2 = A.rename(index=NAMES).round(3).reset_index().rename(columns={"model": "mean of common folds"}) if common else pd.DataFrame()
-    ex = pd.read_csv(C.AUX / "extremes.csv", parse_dates=["date"]); v = pd.read_csv(C.AUX / "fold_table.csv", parse_dates=["validation_from", "validation_to"]).query("scheme == 'temporal' and fold == 3").iloc[0]; in3 = int(ex.date.between(v.validation_from, v.validation_to).sum())
-    return f"""# Step 9. Model training and optimisation (preliminary)
+    O = pd.DataFrame(O, columns=["RMSE, mean ± std of 5 folds", "temporal", "spatial", "random (diagnostic)"])
+    if miss: raise SystemExit("temporal runs missing: " + ", ".join(miss))
+    z = A.rmse; t, p = z["transformer_pm25"], z["persistence_pm25"]; best = z.idxmin(); tr = [m for m in order if m != "persistence_pm25"]; wins = {m: [k for k in range(1, 6) if T[k].idxmin() == m] for m in order}; ot = z[tr[:2]]; near = ot.idxmin(); no3 = T[[1, 2, 4, 5]].mean(axis=1); L = []
+    L.append(f"- **Temporal validation:** lowest mean RMSE for **{NAMES[best]}** ({z[best]:.2f} µg/m³). Transformer {t:.2f}, {NAMES[near]} {ot.min():.2f}, persistence {p:.2f}. The Transformer is {abs(100 * (t - p) / p):.1f} % {'better' if t < p else 'worse'} than persistence.")
+    L.append(f"- **The three trained models are very close.** The best model by fold is: " + "; ".join(f"{NAMES[m]} in fold{'s' if len(k) > 1 else ''} {', '.join(map(str, k))}" for m, k in wins.items() if k) + f". Without fold 3, the mean RMSE is {no3['transformer_pm25']:.2f} for the Transformer, {no3['elasticnet_pm25']:.2f} for ElasticNet and {no3['xgb_pm25']:.2f} for XGBoost. No statistical test has been run yet, so we do not claim that one is superior.")
+    L.append(f"- **MAE hardly improves on persistence in time:** {A.mae['transformer_pm25']:.2f} against {A.mae['persistence_pm25']:.2f} (MASE {A.mase['transformer_pm25']:.2f}, where 1 means equal to persistence).")
+    sp = S[(S.scheme == "spatial") & S.metric.isin(["rmse", "mase"])].pivot(index="model", columns="metric", values="mean"); full = S[(S.metric == "rmse") & (S.folds == 5)].groupby("scheme").model.nunique(); rd = S[(S.scheme == "standard") & (S.metric == "rmse")].set_index("model")["mean"]
+    if full.get("spatial", 0) == 4: b = sp.rmse.idxmin(); L.append(f"- **New stations (spatial folds):** lowest RMSE for {NAMES[b]} ({sp.rmse[b]:.2f}). Transformer {sp.rmse['transformer_pm25']:.2f}, XGBoost {sp.rmse['xgb_pm25']:.2f}, ElasticNet {sp.rmse['elasticnet_pm25']:.2f}, persistence {sp.rmse['persistence_pm25']:.2f}. The new station still gives its own past PM2.5, so this measures transfer to a new *instrumented* station.")
+    if full.get("standard", 0) == 4: L.append("- Random folds are a diagnostic only, because neighbouring days and stations are in both training and validation. RMSE(random) minus RMSE(temporal): " + ", ".join(f"{NAMES[m]} {rd[m] - z[m]:+.2f}" for m in order) + ". The folds contain different days, so this difference mixes leakage and difficulty.")
+    L.append(f"- Days above 50 µg/m³ are badly predicted by every model (RMSE {B.loc['gt50'].min():.0f} to {B.loc['gt50'].max():.0f}). These few days, partly likely sensor errors, dominate RMSE.")
+    m2 = A.rename(index=NAMES).round(3).reset_index().rename(columns={"model": "mean of 5 temporal folds"}); E = pd.DataFrame([dict(json.loads(q.read_text())) for q in sorted((SRC / "runs").glob("*__temporal__*__full.json"))]); cost = []
+    for m in tr: q = E[E.model == m]; i = pd.DataFrame([v for x in q.seeds for v in x.values()]); cost.append({"model": NAMES[m], "trials per fold": int(q.n_trials.max()), "search per fold (min)": f"{q.search_time_sec.mean() / 60:.1f}", "one fit (s)": f"{i.fit_time_sec.mean():.1f}"})
+    w = pd.read_csv(C.AUX / "window_choice.csv").groupby("window").inner_rmse.mean()
+    ex = pd.read_csv(C.AUX / "extremes.csv", parse_dates=["date"]); v = pd.read_csv(C.AUX / "fold_table.csv", parse_dates=["validation_from", "validation_to"]).query("scheme == 'temporal' and fold == 3").iloc[0]; in3 = int(ex.date.between(v.validation_from, v.validation_to).sum()); test, LT = final_section()
+    return f"""# Step 9. Model training and optimisation
 
 ## Methods
-Four models on exactly the same samples: persistence (PM2.5 of tomorrow = today), ElasticNet, XGBoost and our **Transformer** (small encoder, 14-day window, absent days masked, calendar of the target day added before the output). Validation is nested: hyperparameters and the number of epochs are chosen on an inner validation set inside each training fold, then the model is refitted and the outer fold is scored once.
+Four models on exactly the same samples: persistence (PM2.5 of tomorrow = today), ElasticNet, XGBoost and our **Transformer** (small encoder, absent days masked, calendar of the target day added before the output). Validation is nested: hyperparameters and the number of epochs are chosen on an inner validation set inside each training fold, then the model is refitted and the outer fold is scored once.
 
-**These results are preliminary.** The search is short: 5 trials for XGBoost and the Transformer and at most 15 epochs, instead of the planned 15 trials and 60 epochs. The Transformer and XGBoost are averaged over 3 seeds. The full run is planned next and will replace these numbers.
+Search budget: 25 grid points for ElasticNet, 15 trials for XGBoost and for the Transformer, and at most 60 epochs with early stopping. The planned 50 trials were reduced to 15 because we only have a CPU. XGBoost and the Transformer are averaged over 3 seeds (42, 43, 44).
+
+The input window was compared once, with a fixed Transformer, on inner validation data only. Mean inner RMSE: {', '.join(f'{k} days {x:.3f}' for k, x in w.items())}. The three are almost equal; we keep {w.idxmin()} days.
 
 ## Results
 {table(show)}
-{'Not finished: ' + ', '.join(miss) + '.' if miss else 'All temporal runs are complete.'}
 
-{'Mean over the folds available for all models (folds ' + ', '.join(map(str, common)) + '):' if common else ''}
+{table(m2)}
 
-{table(m2) if common else ''}
 {table(O)}
-![Preliminary results: RMSE by fold, and RMSE by pollution level on the common folds](../figures/20_preliminary_results.png)
+
+![RMSE by temporal fold, and RMSE by pollution level](../figures/20_cv_results.png)
+
+Cost of the search and training on our CPU (5 jobs in parallel; time when the PC was asleep may be included in the search time):
+
+{table(pd.DataFrame(cost))}
 
 ## Interpretation
 {chr(10).join(L)}
@@ -91,37 +104,63 @@ Four models on exactly the same samples: persistence (PM2.5 of tomorrow = today)
 ## Decisions
 | Decision | Reason |
 |---|---|
-| Keep the same folds, samples and metrics in the full run | the ranking must not be influenced by these first results |
+| Same folds, samples, metrics and seeds for every model | a fair comparison |
 | Report RMSE by pollution level | the average hides the errors on polluted days |
 
-# Step 10. Final evaluation
-
-**NOT RUN.** The test period (target dates from {C.TEST_START}) can be used only once, after all model settings are frozen. Using it now with a short search would waste it.
-
-Transparency: the exploratory analysis describes the test period (levels, new stations), and an abandoned early attempt computed the errors of two simple rules on it (persistence and a 7-day mean). No trained model has been scored on it.
-
-# Remaining work
-- Full cross-validation, including the Transformer on spatial and random folds.
+{test}
+# Next: milestone 3
 - Robustness, training size and ablation.
-- Statistical tests and explainability.
-- Final test, once.
-""", L
+- Statistical tests.
+- Explainability and error analysis.
+""", L, LT
+
+
+def final_section():
+    head = "# Step 10. Final evaluation\n\n"; tail = "\nTransparency: the exploratory analysis describes the test period (levels, new stations), and an abandoned early attempt computed the errors of two simple rules on it (persistence and a 7-day mean). These facts were not used to choose any model setting.\n"
+    if not (TEST / "scores.csv").exists(): return head + f"**NOT RUN.** The test period (target dates from {C.TEST_START}) is used only once, after all model settings are frozen.\n" + tail, [f"- **Final test on the period from {C.TEST_START}: NOT RUN.**"]
+    Q = pd.read_csv(TEST / "scores.csv"); K_ = json.loads((C.RESULTS / "test_lock.json").read_text()); Z = json.loads((C.ROOT / "configs/frozen.json").read_text())["models"]; A = Q.groupby(["part", "model"])[[*K.MAIN, "n", *[f"rmse_{k}" for k in M.LEVELS]]].mean(); a = A.loc["all"].reindex(NAMES); order = list(NAMES); one = lambda d: d.rename(index=NAMES).reset_index()
+    t1 = one(a[K.MAIN].round(3)).rename(columns={"model": "test, mean over seeds"}); sd = Q[Q.part == "all"].groupby("model").rmse.std(); t2 = pd.DataFrame([[n] + [f"{A.loc[(k, m), 'rmse']:.2f}" for m in order] + [f"{int(A.loc[(k, order[0]), 'n']):,}"] for k, n in (("all", "whole test"), ("year_2025", "year 2025"), ("without_gibraltar", "without Gibraltar"))], columns=["RMSE", *NAMES.values(), "samples"]); t3 = pd.DataFrame([[n] + [f"{a.loc[m, f'rmse_{k}']:.2f}" for m in order] for k, n in (("lt10", "below 10"), ("10_25", "10 to 25"), ("25_50", "25 to 50"), ("gt50", "above 50"))], columns=["RMSE by observed PM2.5", *NAMES.values()])
+    mo = sorted(k for k in Q.part.unique() if k.startswith("month_")); f, ax = plt.subplots(figsize=(10, 3.1))
+    for m in order: ax.plot([k[6:] for k in mo], [A.loc[(k, m), "rmse"] for k in mo], color=COL[m], lw=2, marker="o", ms=4, label=NAMES[m])
+    ax.set(title="Final test: RMSE by month (µg/m³)"); ax.tick_params(axis="x", rotation=60); ax.legend(fontsize=8); save(f, "21_final_test_by_month"); r = a.rmse; b = r.idxmin(); t, p = r["transformer_pm25"], r["persistence_pm25"]; rank = list(r.sort_values().index)
+    L = [f"- **Final test (once, {int(a.n.iloc[0]):,} samples from {C.TEST_START}):** RMSE " + ", ".join(f"{NAMES[m]} {r[m]:.2f}" for m in rank) + f". The best model is **{NAMES[b]}**; the Transformer is number {rank.index('transformer_pm25') + 1} of 4 and {abs(100 * (t - p) / p):.1f} % {'better' if t < p else 'worse'} than persistence. MAE: Transformer {a.mae['transformer_pm25']:.2f}, persistence {a.mae['persistence_pm25']:.2f}."]
+    hp = "\n".join(f"- {NAMES[m]}: " + ", ".join(f"{k} = {v}" for k, v in Z[m]["hyperparameters"].items()) + (f", {Z[m]['epoch']} epochs" if m == "transformer_pm25" else "") for m in order[1:])
+    return head + f"""## Methods
+One last search on the whole development set (inner temporal split) gave one configuration per model. These settings were frozen and committed. Each model was then trained on all development data and scored **once** on the test period, on {K_['timestamp'][:10]}. A lock file refuses a second run.
+
+{hp}
+
+## Results
+{table(t1)}
+
+{table(t2)}
+
+{table(t3)}
+
+![RMSE of the four models for each month of the test period](../figures/21_final_test_by_month.png)
+
+## Interpretation
+{L[0]}
+- The RMSE changes with the seed by a standard deviation of {sd['transformer_pm25']:.3f} for the Transformer and {sd['xgb_pm25']:.3f} for XGBoost.
+- The test period includes stations that do not exist in the development data, such as Gibraltar, where values are unusual. This is why the results are also given without it.
+- These differences have not been tested statistically yet (milestone 3).
+""" + tail, L
 
 
 def main():
-    note = "PRELIMINARY: 5 trials, at most 15 epochs"; body, L = results(note); g = pd.read_csv(C.AUX / "cleaning_log.csv"); st = pd.read_csv(C.AUX / "stations.csv")
-    (C.ROOT / "reports/sections/09_preliminary_models.md").write_text(body, encoding="utf-8")
-    S = [Paragraph("Next-day PM2.5 forecasting at Mediterranean stations with a Transformer", ParagraphStyle("t", fontName="DB", fontSize=17, leading=23, textColor=NAVY, spaceAfter=6)), Paragraph("Report on Milestones 1 and 2 (preliminary model results). Group G19", ParagraphStyle("s", parent=P0, fontSize=11, leading=15)), Paragraph("Zebiri Aya Nourhene. Supervisor: Ms. Bellatar. Master 1 Data Science, 2026-2027. 24 December 2026", P0), Spacer(1, 8)]
+    note = "nested CV, 15 trials (ElasticNet 25), at most 60 epochs"; body, L, LT = results(note); g = pd.read_csv(C.AUX / "cleaning_log.csv"); st = pd.read_csv(C.AUX / "stations.csv")
+    (C.ROOT / "reports/sections/09_models.md").write_text(body, encoding="utf-8")
+    S = [Paragraph("Next-day PM2.5 forecasting at Mediterranean stations with a Transformer", ParagraphStyle("t", fontName="DB", fontSize=17, leading=23, textColor=NAVY, spaceAfter=6)), Paragraph("Report on Milestones 1 and 2. Group G19", ParagraphStyle("s", parent=P0, fontSize=11, leading=15)), Paragraph("Zebiri Aya Nourhene. Supervisor: Ms. Bellatar. Master 1 Data Science, 2026-2027. 25 December 2026", P0), Spacer(1, 8)]
     S += md(f"""## Summary
 - Task: at the end of day t, predict PM2.5 of day t+1 at the same station, using only data up to day t.
 - Data: {g.rows_left.iloc[-1]:,} valid station-days from {(st.status == 'retained').sum()} stations after cleaning. PM2.5 is never imputed.
 - Validation: 5 temporal folds (main), 5 spatial folds, 5 random folds (diagnostic only). Leakage is checked by automatic tests.
 {chr(10).join(L)}
-- **Final test on the period from {C.TEST_START}: NOT RUN.** Model results in this report are preliminary.
+{chr(10).join(LT)}
 """)
     for i in ("01_audit", "02_missing_values", "03_outliers", "04_consistency", "05_preparation", "06_splits", "07_imputation", "08_features"): S += md((C.ROOT / f"reports/sections/{i}.md").read_text(encoding="utf-8"))
     S += md(body)
-    def deco(c, d): c.setFont("D", 7); c.setFillColor(colors.HexColor("#777777")); c.drawString(1.8 * cm, 1 * cm, "G19, Transformer. Milestones 1 and 2, preliminary model results"); c.drawRightString(A4[0] - 1.8 * cm, 1 * cm, str(d.page))
+    def deco(c, d): c.setFont("D", 7); c.setFillColor(colors.HexColor("#777777")); c.drawString(1.8 * cm, 1 * cm, "G19, Transformer. Milestones 1 and 2"); c.drawRightString(A4[0] - 1.8 * cm, 1 * cm, str(d.page))
     SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.5 * cm, bottomMargin=1.6 * cm, title="PM2.5 forecasting, Milestones 1 and 2, G19", author="Zebiri Aya Nourhene").build(S, onFirstPage=deco, onLaterPages=deco); print("report ok"); print(body[1000:4500])
 
 

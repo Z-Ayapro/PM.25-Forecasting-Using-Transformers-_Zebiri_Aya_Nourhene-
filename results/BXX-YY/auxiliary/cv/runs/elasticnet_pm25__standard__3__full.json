@@ -1,0 +1,30 @@
+{
+ "model": "elasticnet_pm25",
+ "scheme": "standard",
+ "fold": 3,
+ "variant": "full",
+ "budget": "reduced",
+ "n_train": 40322,
+ "n_validation": 10081,
+ "window": 14,
+ "started": "2026-12-24T23:34:13",
+ "hyperparameters": {
+  "alpha": 0.001,
+  "l1_ratio": 0.1
+ },
+ "epoch": 0,
+ "search_time_sec": 6.137346029281616,
+ "seeds": {
+  "42": {
+   "fit_time_sec": 0.8484134674072266,
+   "inference_time_sec": 0.00974726676940918,
+   "model_size_mb": 0.000747,
+   "n_features": 57,
+   "n_parameters": 56,
+   "rmse": 6.4236285984341706
+  }
+ },
+ "search_wall_sec": 7.570197582244873,
+ "n_trials": 25,
+ "finished": "2026-12-24T23:34:23"
+}
