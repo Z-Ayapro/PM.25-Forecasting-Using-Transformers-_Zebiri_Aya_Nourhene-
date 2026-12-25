@@ -1,0 +1,14 @@
+{
+ "model": "persistence_pm25",
+ "share": 0.5,
+ "n_train": 22912,
+ "n_validation": 17719,
+ "train_from": "2020-07-13",
+ "epoch": 0,
+ "hyperparameters": {},
+ "seeds": {
+  "42": {
+   "rmse": 7.790850299322821
+  }
+ }
+}

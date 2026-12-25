@@ -1,0 +1,22 @@
+{
+ "model": "elasticnet_pm25",
+ "share": 0.1,
+ "n_train": 6625,
+ "n_validation": 17719,
+ "train_from": "2023-03-26",
+ "epoch": 0,
+ "hyperparameters": {
+  "alpha": 0.01,
+  "l1_ratio": 0.7
+ },
+ "seeds": {
+  "42": {
+   "fit_time_sec": 0.16457819938659668,
+   "inference_time_sec": 0.008782148361206055,
+   "model_size_mb": 0.000746,
+   "n_features": 57,
+   "n_parameters": 38,
+   "rmse": 6.924171767299089
+  }
+ }
+}

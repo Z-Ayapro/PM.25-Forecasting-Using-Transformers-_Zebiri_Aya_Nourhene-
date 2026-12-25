@@ -29,7 +29,7 @@ The input window was compared once, with a fixed Transformer, on inner validatio
 | Persistence | 7.75 ± 4.20 | 8.26 ± 2.83 | 8.57 ± 1.22 |
 | ElasticNet | 6.82 ± 3.14 | 7.09 ± 1.95 | 7.26 ± 0.70 |
 | XGBoost | 6.80 ± 2.83 | 7.02 ± 1.91 | 6.97 ± 0.70 |
-| Transformer | 6.70 ± 2.77 | 6.92 ± 1.77 | NOT RUN |
+| Transformer | 6.70 ± 2.77 | 6.92 ± 1.77 | 7.05 ± 0.57 |
 
 
 ![RMSE by temporal fold, and RMSE by pollution level](../figures/20_cv_results.png)
@@ -48,6 +48,7 @@ Cost of the search and training on our CPU (5 jobs in parallel; time when the PC
 - **The three trained models are very close.** The best model by fold is: ElasticNet in folds 1, 2; XGBoost in fold 4; Transformer in folds 3, 5. Without fold 3, the mean RMSE is 5.53 for the Transformer, 5.48 for ElasticNet and 5.59 for XGBoost. No statistical test has been run yet, so we do not claim that one is superior.
 - **MAE hardly improves on persistence in time:** 3.21 against 3.24 (MASE 1.00, where 1 means equal to persistence).
 - **New stations (spatial folds):** lowest RMSE for Transformer (6.92). Transformer 6.92, XGBoost 7.02, ElasticNet 7.09, persistence 8.26. The new station still gives its own past PM2.5, so this measures transfer to a new *instrumented* station.
+- Random folds are a diagnostic only, because neighbouring days and stations are in both training and validation. RMSE(random) minus RMSE(temporal): Persistence +0.82, ElasticNet +0.45, XGBoost +0.17, Transformer +0.34. The folds contain different days, so this difference mixes leakage and difficulty.
 - Days above 50 µg/m³ are badly predicted by every model (RMSE 104 to 117). These few days, partly likely sensor errors, dominate RMSE.
 - MAPE is very high for all models because many PM2.5 values are close to zero. It should not be used to rank them.
 - Fold 3 (March 2021 to June 2022) is much harder for all models, because it contains 37 of the 54 values above 100 µg/m³ (step 3).
