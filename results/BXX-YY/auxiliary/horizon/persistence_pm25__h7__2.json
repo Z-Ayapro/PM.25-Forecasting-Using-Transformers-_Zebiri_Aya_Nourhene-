@@ -1,0 +1,14 @@
+{
+ "model": "persistence_pm25",
+ "horizon": 7,
+ "fold": 2,
+ "n_train": 6042,
+ "n_validation": 5868,
+ "hyperparameters": {},
+ "epoch": 0,
+ "seeds": {
+  "42": {
+   "rmse": 9.451926227030715
+  }
+ }
+}

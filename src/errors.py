@@ -64,4 +64,16 @@ def explain():
     ax[0].invert_yaxis(); ax[0].legend(fontsize=7); ax[len(K) // 2].set_xlabel("effect on the prediction (µg/m³)"); save(f, "27_local_cases"); L.round(3).to_csv(C.AUX / "local_cases.csv", index=False); return V, L
 
 
-if __name__ == "__main__": analysis(); robustness(); ablation(); explain(); print("figures ok")
+
+def extras():
+    """error by horizon, and mean absolute Shapley value"""
+    R = pd.read_csv(C.RESULTS / "results.csv"); g = R[(R.dataset_split == "validation") & (R.niveau == "global") & (R.cv_scheme == "temporal")]; I = pd.read_csv(C.RESULTS / "feature_importance.csv").query("method == 'shap'"); f, ax = plt.subplots(1, 3, figsize=(13, 3.6), gridspec_kw={"width_ratios": [1, 1, 1.5]})
+    for a, k in zip(ax, ("rmse", "mae")):
+        for m in NAMES: q = g[(g.model_id == m) & (g.metric == k)].sort_values("horizon_step"); a.plot(q.horizon_step, q.value, marker="o", lw=2, ms=5, color=COL[m], label=NAMES[m])
+        a.set(title=f"{k.upper()} by horizon, temporal folds (µg/m³)", xticks=[1, 3, 7], xlabel="days ahead")
+    ax[0].legend(fontsize=8); V = I.groupby(["feature", "model_id"]).importance.mean().unstack(); o = V.mean(axis=1).sort_values(ascending=False).index
+    for i, m in enumerate(list(NAMES)[1:]): ax[2].barh(np.arange(len(o)) + (i - 1) * .27, V.loc[o, m], .25, color=COL[m], label=NAMES[m])
+    ax[2].set(title="Mean absolute SHAP value (µg/m³, log scale)", xscale="log", xlim=(1e-3, None), yticks=range(len(o)), yticklabels=[b.replace("_", " ") for b in o]); ax[2].invert_yaxis(); ax[2].legend(fontsize=7, loc="lower right"); save(f, "28_horizon_shap"); return g, V
+
+
+if __name__ == "__main__": extras(); analysis(); robustness(); ablation(); explain(); print("figures ok")

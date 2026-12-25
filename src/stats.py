@@ -68,6 +68,13 @@ def comparisons():
                     Q.append(row(a, a, b, k, f"F.{k}.{'dm' if test[0] == 'd' else 'perm'}.{i}", comparison_type="bootstrap_diff" if test[0] == "d" else "permutation", mean_a=A, mean_b=B, delta=A - B, delta_ci_lower=lo, delta_ci_upper=hi, p_value=p, correction_method="holm", test_used=test, n_permutations=N_PERM if test[0] == "p" else np.nan, bootstrap_n=N_BOOT, practically_relevant=abs(A - B) >= th, practically_relevant_threshold=th, notes=f"final test, {len(x)} days; daily mean loss differences; " + (f"HAC lag {BLOCK}; DM statistic {st:.2f}" if test[0] == "d" else f"signs flipped by blocks of {BLOCK} days") + f"; interval from a {BLOCK}-day block bootstrap"))
                 for q, p in zip(Q, holm([q["p_value"] for q in Q])): q["p_value_corrected"] = p; q["significant"] = p < .05
                 O += Q
+    H = K.horizon_table()
+    if len(H):
+        for h, z in H.groupby("horizon"):
+            V = z.groupby(["fold", "model"]).rmse.mean().unstack(); Q = []; th = .05 * mean["development"]
+            for i, (a, b) in enumerate(PAIRS, 1): x = (V[a] - V[b]).values; p, r = wilcoxon(x); lo, hi = K.boot(x, N_BOOT); Q.append(row(a, a, b, "rmse", f"H{h}.rmse.{i}", comparison_type="horizon_wise", mean_a=V[a].mean(), mean_b=V[b].mean(), delta=x.mean(), delta_ci_lower=lo, delta_ci_upper=hi, effect_size_type="wilcoxon_r", effect_size=r, p_value=p, correction_method="holm", test_used="wilcoxon", bootstrap_n=N_BOOT, practically_relevant=abs(x.mean()) >= th, practically_relevant_threshold=th, notes=f"temporal folds, {h} days ahead; model_a better in {int((x < 0).sum())} of 5; smallest possible p with 5 pairs is 0.0625") | dict(horizon_step=h))
+            for q, p in zip(Q, holm([q["p_value"] for q in Q])): q["p_value_corrected"] = p; q["significant"] = p < .05
+            O += Q
     M = F.groupby(["model", "scheme"]).rmse.mean().unstack()
     for i, m in enumerate(M.index, 1):
         for s in ("temporal", "spatial"): O.append(row(m, m, m, "rmse", f"G.{s}.{i}", comparison_type=f"optimism_gap_{s}", mean_a=M.loc[m, "standard"], mean_b=M.loc[m, s], delta=M.loc[m, "standard"] - M.loc[m, s], notes=f"RMSE(random) minus RMSE({s}); negative means that the random split looks optimistic; no test, because the folds hold different samples"))
@@ -99,8 +106,16 @@ def ablation():
     O = pd.DataFrame(O).reindex(columns=ABL); O["random_state"] = O.random_state.astype("Int64"); O.to_csv(C.RESULTS / "ablation.csv", index=False, float_format="%.6g"); return O
 
 
+def shap_rows():
+    """mean absolute Shapley value by model and temporal fold"""
+    from src.explain import BASE
+    O = []
+    for f in sorted((C.AUX / "shap").glob("*__*.csv")): q = pd.read_csv(f); v = q[BASE].abs().mean(); r = v.rank(ascending=False, method="first").astype(int); m = q.model[0]; O += [dict(model_id=m, model_group=K.GROUP[m][0], cv_repetition=0, cv_fold=q.fold[0] - 1, method="shap", is_mandatory=False, feature=b, importance=v[b], rank=r[b]) for b in BASE]
+    return pd.DataFrame(O, columns=IMP)
+
+
 def importance():
-    I = pd.concat([pd.read_csv(f) for f in sorted((C.AUX / "explain").glob("*__*.csv"))]); O = I.assign(model_id=I.model, model_group=I.model.map(lambda m: K.GROUP[m][0]), cv_repetition=0, cv_fold=I.fold - 1, method="permutation", is_mandatory=True); O.assign(scheme=O.scheme)[IMP + ["scheme", "std"]].to_csv(C.AUX / "feature_importance_by_scheme.csv", index=False, float_format="%.6g"); O[O.scheme == "temporal"][IMP].to_csv(C.RESULTS / "feature_importance.csv", index=False, float_format="%.6g"); return I
+    I = pd.concat([pd.read_csv(f) for f in sorted((C.AUX / "explain").glob("*__*.csv"))]); O = I.assign(model_id=I.model, model_group=I.model.map(lambda m: K.GROUP[m][0]), cv_repetition=0, cv_fold=I.fold - 1, method="permutation", is_mandatory=True); O.assign(scheme=O.scheme)[IMP + ["scheme", "std"]].to_csv(C.AUX / "feature_importance_by_scheme.csv", index=False, float_format="%.6g"); pd.concat([O[O.scheme == "temporal"][IMP], shap_rows()]).to_csv(C.RESULTS / "feature_importance.csv", index=False, float_format="%.6g"); return I
 
 
 def stability(I):

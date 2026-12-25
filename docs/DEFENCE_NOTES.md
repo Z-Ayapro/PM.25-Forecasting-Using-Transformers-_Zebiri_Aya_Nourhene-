@@ -20,6 +20,7 @@ Simple English. Every number comes from the files in `results/BXX-YY/`.
 | `src/phase5.py` | final search, sensitivity, training size, ablation | uses development data only |
 | `src/final_test.py` | freezes the settings, runs the test once, writes the lock | a second run is refused |
 | `src/explain.py` | permutation importance and local cases | the same method for the three models |
+| `src/horizon.py`, `src/shap_values.py` | optional: 3 and 7 days ahead; exact SHAP values | reuse the same folds and settings |
 | `src/stats.py` | Wilcoxon, Holm, Diebold-Mariano, block permutation, stability | required tests plus tests that suit daily data |
 | `src/errors.py` | errors by season, level, station; figures | shows what the average hides |
 | `src/validate_outputs.py` | checks the nine CSV files | columns, vocabulary, five folds, averages |
@@ -33,6 +34,7 @@ Simple English. Every number comes from the files in `results/BXX-YY/`.
 - **25, errors:** the third panel shows the bias. Negative = the model predicts too low.
 - **26, station map:** darker = larger error, bigger circle = more days.
 - **27, local cases:** how far the prediction moves because of each variable, compared with its training average.
+- **28, horizon and SHAP:** left and centre, the error grows with the number of days ahead. Right, the scale is logarithmic: PM2.5 is much larger than it looks.
 
 ## 25 likely questions
 1. **Why a Transformer?** It is the method given to our group. It suits sequences with missing days, because a mask can hide them.
@@ -59,11 +61,18 @@ Simple English. Every number comes from the files in `results/BXX-YY/`.
 22. **Why does the model miss peaks?** Peaks are rare, and squared error pushes the prediction towards the average. Many peaks have no sign the day before.
 23. **Can it be used for alerts?** Not alone. Above 25 µg/m³, persistence has a lower RMSE.
 24. **What would you recommend?** Sensors first, then ElasticNet: almost the same error, trained in seconds. I did not test a model with the PM2.5 history alone; I only removed the other groups one at a time. The Transformer is interesting when there are more stations and a GPU.
-25. **What would you do next?** A loss that gives more weight to polluted days, weather *forecasts* for t+1 as input, and longer horizons.
+25. **What would you do next?** A loss that gives more weight to polluted days, weather *forecasts* for t+1 as input, and a new search for the 3 and 7 day horizons.
+
+## Optional parts: 4 more questions
+26. **What happens 3 and 7 days ahead?** The error grows: the Transformer goes from 6.70 to 7.93 and 8.52 (RMSE, temporal folds). XGBoost is first at 3 days (7.89) and ElasticNet at 7 days (8.35). These differences are not significant.
+27. **Why is there no final test for these horizons?** The test period had already been used once. I used temporal cross-validation only.
+28. **What is SHAP?** It divides a prediction between the variables, as if they were players sharing a gain. I computed all 2,048 combinations of the 11 variables, so the values are exact. A removed variable is replaced by its training average.
+29. **Does SHAP agree with permutation importance?** On the main point, yes: past PM2.5 is first in all 15 models. For the Transformer it carries 53 % of the total effect, so the other variables move its prediction, but permutation and ablation show that they hardly improve it.
 
 ## Weak points: say them before the jury does
 - Without fold 3, ElasticNet has a slightly lower temporal RMSE (5.48 against 5.53).
 - In temporal validation, no model improves the MAE of persistence.
+- At 3 and 7 days, the Transformer is not the best model. Its settings were not tuned again for these horizons.
 - Only 5 folds and few extreme days.
 - The exploratory analysis described the test period, and an abandoned early attempt computed the errors of two simple rules on it. I did not use this to choose a setting, and it is written in the report.
 - The origin of some predictors and the dataset licence are not verified.

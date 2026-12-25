@@ -54,6 +54,25 @@ def robustness_rows(row):
     return O
 
 
+def horizon_table():
+    """one row of metrics per model, horizon (3, 7), fold and seed"""
+    R = []
+    for f in sorted((C.AUX / "horizon").glob("*.json")):
+        J = json.loads(f.read_text()); P = pd.read_parquet(f.with_suffix(".parquet"))
+        for s, q in P.groupby("seed"): R.append(dict(model=J["model"], horizon=J["horizon"], fold=J["fold"], seed=s, n=len(q), persistence_mae=M.mae(q.y, q.pm25_origin), fit_time_sec=J["seeds"][str(s)].get("fit_time_sec"), **M.scores(q.y, q.y_pred, q.pm25_origin)))
+    return pd.DataFrame(R)
+
+
+def horizon_rows(row):
+    Q = horizon_table(); O = []; note = "optional horizon; settings selected for one day ahead, no new search"
+    if not len(Q): return O
+    for r in Q.itertuples():
+        for k in MAIN: O.append(dict(row(r.model, "temporal", cv_repetition=r.seed - 42, cv_fold=r.fold - 1, niveau="fold", metric=k, is_primary=k == "rmse", value=getattr(r, k), n_samples=r.n, baseline_metric_value=r.persistence_mae if k == "mase" else np.nan, random_state=r.seed, fit_time_sec=r.fit_time_sec), horizon_step=r.horizon, notes=note))
+    for h, q in Q.groupby("horizon"):
+        for r in summary(q.assign(scheme="temporal"))[1].itertuples(): O.append(dict(row(r.model, "temporal", cv_repetition=-1, cv_fold=-1, niveau="global", metric=r.metric, is_primary=r.metric == "rmse", value=r.mean, std=r.std, ci_lower=r.ci_lower, ci_upper=r.ci_upper, n_samples=int(q[q.model == r.model].drop_duplicates("fold").n.sum())), horizon_step=h, notes=note))
+    return O
+
+
 def official(src, note):
     runs, R = load(src); F, S = summary(R); J = {(r["model"], r["scheme"], r["fold"]): r for r in runs}; O = []
     def row(m, s, **k): return dict(model_id=m, model_group=GROUP[m][0], model_family=GROUP[m][1], dataset_split="validation", cv_scheme=CV[s], cv_purpose="diagnostic" if s == "standard" else "generalization", train_size=1.0, horizon_step=1, robustness_variant="reference", seed_group="seed_set_A", hardware=HARDWARE, fold_file=f"folds_{s}.json", notes=note, **k)
@@ -61,7 +80,7 @@ def official(src, note):
         j = J[r.model, r.scheme, r.fold]; i = j["seeds"][str(r.seed)]
         for k in MAIN: O.append(row(r.model, r.scheme, cv_repetition=r.seed - 42, cv_fold=r.fold - 1, niveau="fold", metric=k, is_primary=k == "rmse", value=getattr(r, k), n_samples=r.n, baseline_metric_value=r.persistence_mae if k == "mase" else np.nan, random_state=r.seed, search_time_sec=j["search_time_sec"], **{c: i.get(c) for c in ("fit_time_sec", "inference_time_sec", "model_size_mb", "n_parameters", "n_trees", "n_features")}))
     for r in S.itertuples(): O.append(row(r.model, r.scheme, cv_repetition=-1, cv_fold=-1, niveau="global", metric=r.metric, is_primary=r.metric == "rmse", value=r.mean, std=r.std, ci_lower=r.ci_lower, ci_upper=r.ci_upper, n_samples=int(R[(R.model == r.model) & (R.scheme == r.scheme)].drop_duplicates("fold").n.sum())))
-    O = pd.DataFrame(O + robustness_rows(row) + test_rows(row)).reindex(columns=COLS)
+    O = pd.DataFrame(O + robustness_rows(row) + horizon_rows(row) + test_rows(row)).reindex(columns=COLS)
     for c in ("n_parameters", "n_trees", "n_features", "random_state", "config_rank"): O[c] = O[c].astype("Int64")
     O.to_csv(C.RESULTS / "results.csv", index=False, float_format="%.6g")
     H = [dict(model_id=r["model"], model_group=GROUP[r["model"]][0], cv_repetition=0, cv_fold=r["fold"] - 1, config_rank=1, is_selected=True, hyperparameter=k, value=v, scheme=r["scheme"]) for r in runs for k, v in list(r["hyperparameters"].items()) + ([("epochs", r["epoch"]), ("window_size", r["window"])] if r["model"] == "transformer_pm25" else [])]

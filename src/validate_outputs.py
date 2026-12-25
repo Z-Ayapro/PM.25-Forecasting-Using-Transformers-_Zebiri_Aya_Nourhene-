@@ -7,12 +7,12 @@ from src import config as C
 SPEC = (C.ROOT / "docs/CSV_FORMAT.md").read_text(encoding="utf-8")
 FILES = ["Exploratory_Data", "Exploratory_temporal", "results", "hyperparameters", "feature_importance", "comparisons", "experiments", "ablation", "ranking_stability"]
 VOCAB = {("results", "dataset_split"): {"train", "validation", "test", "future_test"}, ("results", "cv_scheme"): {"temporal", "spatial", "random_diagnostic", "spatio_temporal_blocked"}, ("results", "cv_purpose"): {"selection", "diagnostic", "generalization"}, ("results", "niveau"): {"fold", "repetition", "global"}, ("results", "metric"): {"rmse", "mae", "r2", "mape", "smape", "nrmse", "mase"},
-         ("results", "robustness_variant"): {"reference", "hp_up", "hp_down", "seed_0", "seed_1", "seed_2"}, ("feature_importance", "method"): {"permutation"}, ("comparisons", "comparison_type"): {"paired_wilcoxon", "bootstrap_diff", "permutation", "optimism_gap_temporal", "optimism_gap_spatial", "horizon_wise"}, ("comparisons", "test_used"): {"wilcoxon", "permutation", "friedman", "diebold_mariano"},
+         ("results", "robustness_variant"): {"reference", "hp_up", "hp_down", "seed_0", "seed_1", "seed_2"}, ("feature_importance", "method"): {"permutation", "shap"}, ("comparisons", "comparison_type"): {"paired_wilcoxon", "bootstrap_diff", "permutation", "optimism_gap_temporal", "optimism_gap_spatial", "horizon_wise"}, ("comparisons", "test_used"): {"wilcoxon", "permutation", "friedman", "diebold_mariano"},
          ("comparisons", "effect_size_type"): {"wilcoxon_r", "cohens_d"}, ("comparisons", "correction_method"): {"holm"}, ("experiments", "search_strategy"): {"grid", "random", "optuna_tpe", "hyperband", "none"}, ("ablation", "ablation_axis"): {"feature_group", "preprocessing", "validation_scheme"}, ("ablation", "cv_scheme"): {"temporal", "spatial"},
          ("ablation", "variant"): {"remove_AOD", "remove_NO2_CO_O3", "remove_meteo", "remove_calendar", "remove_lags_rolling", "remove_pm25_history", "log1p_target", "without_missing_indicator", "random_diagnostic"}, ("ranking_stability", "comparison_axis"): {"across_folds", "across_schemes", "across_models"}}
 GROUPS = {"G2", "G8", "G19", "BASE"}
-KEYS = dict(Exploratory_Data=["variable"], Exploratory_temporal=["variable", "node_id"], hyperparameters=["model_id", "cv_repetition", "cv_fold", "config_rank", "hyperparameter"], feature_importance=["model_id", "cv_fold", "feature"], comparisons=["comparison_id"], experiments=["model_id", "fold_file"], ablation=["model_id", "variant", "cv_scheme", "cv_fold", "random_state"], ranking_stability=["model_a", "model_b", "comparison_axis", "notes"],
-            results=["model_id", "dataset_split", "cv_scheme", "cv_purpose", "cv_repetition", "cv_fold", "niveau", "metric", "train_size", "config_rank", "robustness_variant", "notes"])
+KEYS = dict(Exploratory_Data=["variable"], Exploratory_temporal=["variable", "node_id"], hyperparameters=["model_id", "cv_repetition", "cv_fold", "config_rank", "hyperparameter"], feature_importance=["model_id", "cv_fold", "feature", "method"], comparisons=["comparison_id"], experiments=["model_id", "fold_file"], ablation=["model_id", "variant", "cv_scheme", "cv_fold", "random_state"], ranking_stability=["model_a", "model_b", "comparison_axis", "notes"],
+            results=["model_id", "dataset_split", "cv_scheme", "cv_purpose", "cv_repetition", "cv_fold", "niveau", "metric", "train_size", "config_rank", "robustness_variant", "horizon_step", "notes"])
 FULL = dict(results=["model_id", "model_group", "dataset_split", "metric", "value", "n_samples"], hyperparameters=["value"], feature_importance=["importance", "rank"], comparisons=["mean_a", "mean_b", "delta"], ablation=["value", "delta_vs_full"], ranking_stability=["spearman_rho", "jaccard_top5"], experiments=["git_commit", "pipeline_hash", "start_time"], Exploratory_Data=["n_total"], Exploratory_temporal=["n_records"])
 
 
@@ -35,13 +35,17 @@ def check():
     for (n, c), v in VOCAB.items():
         if n in D and not set(D[n][c].dropna()) <= v: bad.append(f"{n}.{c}: values outside the vocabulary: {set(D[n][c].dropna()) - v}")
     if "results" in D:
-        r = D["results"]; v = r[(r.dataset_split == "validation") & (r.train_size == 1) & (r.robustness_variant == "reference") & r.config_rank.isna()]; a = v[v.niveau == "fold"]; g = v[v.niveau == "global"]
+        r = D["results"]; v = r[(r.dataset_split == "validation") & (r.train_size == 1) & (r.robustness_variant == "reference") & r.config_rank.isna() & (r.horizon_step == 1)]; a = v[v.niveau == "fold"]; g = v[v.niveau == "global"]
         n = a.groupby(["model_id", "cv_scheme"]).cv_fold.nunique()
         if len(n) != 12 or (n != 5).any(): bad.append("results: not 5 folds for every model and scheme")
         m = a.groupby(["model_id", "cv_scheme", "metric", "cv_fold"]).value.mean().groupby(level=[0, 1, 2]).agg(["mean", "std"]); q = g.set_index(["model_id", "cv_scheme", "metric"])
         if len(q) != len(m) or not np.allclose(q["value"], m["mean"].reindex(q.index), rtol=1e-4) or not np.allclose(q["std"], m["std"].reindex(q.index), rtol=1e-3): bad.append("results: averages cannot be recomputed from the folds")
         s = a[a.cv_scheme != "x"].groupby(["cv_scheme", "cv_fold"]).n_samples.nunique()
         if (s != 1).any(): bad.append("results: models scored on different numbers of samples")
+        z = r[r.horizon_step > 1]
+        for h, q in z.groupby("horizon_step"):
+            a = q[q.niveau == "fold"].groupby(["model_id", "metric", "cv_fold"]).value.mean().groupby(level=[0, 1]).agg(["mean", "size"]); b = q[q.niveau == "global"].set_index(["model_id", "metric"]).value
+            if (a["size"] != 5).any() or len(a) != 24 or not np.allclose(b, a["mean"].reindex(b.index), rtol=1e-4): bad.append(f"results: horizon {h} incomplete or averages wrong")
     if "feature_importance" in D and (D["feature_importance"].groupby("model_id").cv_fold.nunique() != 5).any(): bad.append("feature_importance: not 5 folds")
     if "ablation" in D:
         b = D["ablation"].query("ablation_axis != 'validation_scheme'"); x = b[b.cv_fold >= 0].groupby(["model_id", "variant", "cv_scheme", "cv_fold"]).delta_vs_full.mean().groupby(level=[0, 1, 2]).mean(); y = b[b.cv_fold == -1].set_index(["model_id", "variant", "cv_scheme"]).delta_vs_full

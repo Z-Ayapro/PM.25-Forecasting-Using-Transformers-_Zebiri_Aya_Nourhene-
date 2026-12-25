@@ -14,11 +14,11 @@ yes = lambda v: "yes" if v else "no"
 
 
 def numbers():
-    R = pd.read_csv(C.RESULTS / "results.csv"); c = pd.read_csv(C.RESULTS / "comparisons.csv").set_index("comparison_id"); A = pd.read_csv(C.RESULTS / "ablation.csv"); I = pd.read_csv(C.RESULTS / "feature_importance.csv"); B = pd.read_csv(C.RESULTS / "ranking_stability.csv"); return R, c, A, I, B
+    R = pd.read_csv(C.RESULTS / "results.csv"); c = pd.read_csv(C.RESULTS / "comparisons.csv").set_index("comparison_id"); A = pd.read_csv(C.RESULTS / "ablation.csv"); I = pd.read_csv(C.RESULTS / "feature_importance.csv").query("method == 'permutation'"); B = pd.read_csv(C.RESULTS / "ranking_stability.csv"); return R, c, A, I, B
 
 
 def cv_table(R):
-    g = R[(R.dataset_split == "validation") & (R.niveau == "global")].set_index(["cv_scheme", "model_id", "metric"]).sort_index(); O = []
+    g = R[(R.dataset_split == "validation") & (R.niveau == "global") & (R.horizon_step == 1)].set_index(["cv_scheme", "model_id", "metric"]).sort_index(); O = []
     for s, t in (("temporal", "temporal (main)"), ("spatial", "spatial"), ("random_diagnostic", "random (diagnostic)")):
         for m in N: q = g.loc[(s, m)]; r = q.loc["rmse"]; O.append([t, N[m], f"{r.value:.2f} ± {r['std']:.2f}", f"{r.ci_lower:.2f} to {r.ci_upper:.2f}", f"{100 * r['std'] / r.value:.0f}", f"{q.loc['mae'].value:.2f} ± {q.loc['mae']['std']:.2f}", f"{q.loc['r2'].value:.2f}", f"{q.loc['mase'].value:.3f}", f"{q.loc['smape'].value:.1f}"])
     return pd.DataFrame(O, columns=["validation", "model", "RMSE", "95 % CI", "CV %", "MAE", "R²", "MASE", "sMAPE"]), g
@@ -47,6 +47,8 @@ def build():
     lc = pd.DataFrame([[k, f"{q.observed.iloc[0]:.0f}", f"{q.today.iloc[0]:.0f}"] + [f"{q[q.model == m].predicted.iloc[0]:.0f}" for m in TR] for k, q in L[~L.case.str.startswith("largest error")].groupby("case", sort=False)], columns=["day (fold 5)", "observed", "today", *[N[m] for m in TR]])
     wt = pd.DataFrame([[r.sensor_name, r.target_date, f"{r.pm25_origin:.0f}", f"{r.y:.0f}", f"{r.y_pred:.0f}"] for r in W.itertuples()], columns=["station", "target date", "PM2.5 today", "observed tomorrow", "Transformer"])
     best_ab = [v.replace("_", " ") for v in ("remove_calendar", "remove_meteo", "remove_AOD", "remove_NO2_CO_O3") if abs(d(v)) < .1 and abs(d(v, "spatial")) < .1]
+    X = R[(R.dataset_split == "validation") & (R.niveau == "global") & (R.cv_scheme == "temporal")].set_index(["horizon_step", "model_id", "metric"]).sort_index(); hz = pd.DataFrame([[f"{h} day{'s' if h > 1 else ''}"] + [f"{X.loc[(h, m, 'rmse')].value:.2f} / {X.loc[(h, m, 'mae')].value:.2f}" for m in N] + [f"{X.loc[(h, T_, 'r2')].value:.2f}"] for h in (1, 3, 7)], columns=["horizon", *[f"{N[m]}, RMSE / MAE" for m in N], "R² Transformer"]); xr = lambda h, m, k="rmse": X.loc[(h, m, k)].value; first = {h: min(N, key=lambda m: xr(h, m)) for h in (1, 3, 7)}
+    U = pd.read_csv(C.RESULTS / "feature_importance.csv").query("method == 'shap'"); sv = U.groupby(["model_id", "feature"]).importance.mean().unstack(0); share = {m: 100 * sv.loc["pm25", m] / sv[m].sum() for m in TR}; rho = {m: sv[m].corr(M[m], method="spearman") for m in TR}; sf = int((U[U.feature == "pm25"]["rank"] == 1).sum())
     summary = f"""## Abstract
 We predict the PM2.5 of tomorrow at western Mediterranean stations from data available at the end of today. A small Transformer is compared with persistence, ElasticNet and XGBoost on identical samples, with nested temporal and spatial validation and one final test.
 
@@ -54,6 +56,7 @@ We predict the PM2.5 of tomorrow at western Mediterranean stations from data ava
 - **Its advantage over simple models is small:** on the test, {gain(a.rmse[T_], a.rmse['xgb_pm25']):.1f} % below XGBoost and {gain(a.rmse[T_], a.rmse['elasticnet_pm25']):.1f} % below ElasticNet. Against XGBoost the difference is statistically significant on RMSE; against ElasticNet it is not. Neither difference is large enough to matter in practice by our 5 % rule.
 - **Almost all the information comes from past PM2.5.** Removing satellite, gas or weather variables hardly changes the error.
 - **All trained models underestimate polluted days.** Above 25 µg/m³, persistence has a lower RMSE.
+- **The advantage of the Transformer does not extend to longer horizons:** in temporal validation, {N[first[3]]} has the lowest RMSE at 3 days and {N[first[7]]} at 7 days.
 - **Recommendation:** for a region with few data, keep PM2.5 sensors and start with ElasticNet: almost the same quality at a much lower cost."""
     text = f"""# 1. Introduction
 Fine particles (PM2.5) are harmful to health, and a forecast for the next day helps to warn people and to plan measures. The objective is to build and honestly evaluate a Transformer that forecasts PM2.5 one day ahead at ground stations, using station history and satellite and weather data.
@@ -133,6 +136,18 @@ The order on the test confirms the cross-validation. The mean R² of {a.r2[T_]:.
 - With only 10 % of the training dates, the Transformer is the worst trained model ({Z.loc[T_, .1]:.2f}), while XGBoost already reaches {Z.loc['xgb_pm25', .1]:.2f}. From 25 % on, the Transformer is the best. By the 5 % rule, all models are already on their plateau at 10 %.
 - Changing the seed, d_model or the learning rate moves the inner RMSE by at most {sm.rmse.max() - sm.rmse.min():.2f} µg/m³. The result does not depend on a lucky setting.
 
+## Longer horizons (optional part)
+Mean of the 5 temporal folds. The settings are those selected for one day ahead, without a new search, and the final test period was not used.
+
+{table(hz)}
+
+![Error by horizon (left, centre) and mean absolute SHAP values (right)](../figures/28_horizon_shap.png)
+
+- The error grows with the horizon. For the Transformer, the RMSE goes from {xr(1, T_):.2f} (1 day) to {xr(3, T_):.2f} (3 days) and {xr(7, T_):.2f} (7 days).
+- Lowest mean RMSE: {', '.join(f"{N[first[h]]} at {h} day{'s' if h > 1 else ''}" for h in (1, 3, 7))}. As for one day, 5 folds are too few to prove a difference (`comparisons.csv`).
+- Against persistence, the RMSE of the Transformer is {gain(xr(1, T_), xr(1, 'persistence_pm25')):.0f} %, {gain(xr(3, T_), xr(3, 'persistence_pm25')):.0f} % and {gain(xr(7, T_), xr(7, 'persistence_pm25')):.0f} % lower at 1, 3 and 7 days. All trained models gain more over persistence when the horizon grows.
+- On MAE the Transformer is behind both simple models at 3 and 7 days ({xr(7, T_, 'mae'):.2f} at 7 days, against {xr(7, 'elasticnet_pm25', 'mae'):.2f} for ElasticNet). Settings chosen for one day may be less suitable here: we did not check this.
+
 # 9. Statistical analysis
 ## Cross-validation: paired Wilcoxon test on 5 folds
 {table(comp_table(c, 'T.rmse', ['']))}
@@ -193,6 +208,12 @@ Permutation importance: all values of one variable are shuffled between samples,
 
 Thresholds: ρ above 0.8 and Jaccard top 5 above 0.60. Both are met in {ok} of {len(B)} comparisons. PM2.5 history is first in all 45 fitted models. The order of the other variables is mostly not stable (except for ElasticNet between validation schemes), because their importances are close to zero and change with the period. With only 11 variables, two random top-5 lists already overlap (Jaccard about 0.3).
 
+## SHAP values (optional part)
+Exact Shapley values of the same 11 variables, for 200 random days of each temporal fold (figure in section 8, right panel). A removed variable is set to its training average.
+
+- PM2.5 history is first in {sf} of {len(U[U.feature == "pm25"])} fitted models. It carries {', '.join(f"{share[m]:.0f} % for {N[m]}" for m in TR)} of the total absolute effect.
+- The rank correlation with permutation importance is {', '.join(f"{rho[m]:.2f} ({N[m]})" for m in TR)}. The two methods answer different questions: SHAP measures how much a variable moves the prediction, permutation measures how much it improves it.
+
 ## Local cases
 Five days of temporal fold 5, chosen from the observed values only. The effect of a variable is the prediction minus the prediction with this variable set to its training average.
 
@@ -204,7 +225,7 @@ The prediction follows the PM2.5 of recent days and is pulled towards the averag
 
 # 13. Discussion
 - **RQ1:** yes against persistence on RMSE. Against ElasticNet and XGBoost the Transformer is first, but by a margin without practical importance, and not on MAE.
-- **RQ2:** the ranking by RMSE holds in time, at new stations and in the final test. Errors vary much more between periods and stations than between models.
+- **RQ2:** for one day ahead, the first place of the Transformer on RMSE holds in time, at new stations and in the final test. It does not hold at 3 and 7 days. Errors vary much more between periods and stations than between models.
 - **RQ3:** the main finding (past PM2.5) is stable. The ranking of the secondary variables is not and should not be interpreted.
 - **RQ4:** see the table. The Transformer costs much more to tune and train, for a gain of about {abs(dm(2).delta):.1f} µg/m³ over a linear model.
 
@@ -215,12 +236,12 @@ These results agree with [4]: when the signal is short and simple, a linear mode
 # 14. Limitations
 - **Data:** many days without satellite data; possible clear-sky bias; unknown origin of some predictors; likely sensor errors; stations concentrated in some areas; neighbouring stations share the same pixels.
 - **Operation:** satellite and reanalysis data arrive with a delay, so a real system could not always use the values of day t. The ablation suggests that this would cost little.
-- **Design:** only 5 folds, few extreme days, one-day horizon only.
+- **Design:** only 5 folds and few extreme days. The 3 and 7 day forecasts reuse the one-day settings and have no final test.
 - **Computation:** 15 trials instead of 50, on a CPU. A larger search might change small differences.
 - **Transparency:** the exploratory analysis described the test period, and an abandoned early attempt computed the errors of two simple rules on it. These facts were not used to choose any setting. The statistical tests and explanations were computed after the final test and changed no setting.
 
 # 15. Conclusion
-A small Transformer forecasts next-day PM2.5 with an RMSE of {a.rmse[T_]:.2f} µg/m³ on unseen months, {gain(a.rmse[T_], a.rmse['persistence_pm25']):.0f} % better than persistence. It is the best of the four models on RMSE, but the gain over simpler models is small.
+A small Transformer forecasts next-day PM2.5 with an RMSE of {a.rmse[T_]:.2f} µg/m³ on unseen months, {gain(a.rmse[T_], a.rmse['persistence_pm25']):.0f} % better than persistence. It is the best of the four models on RMSE, but the gain over simpler models is small, and it disappears at 3 and 7 days.
 
 **Recommendation for a data-sparse region:** install or keep PM2.5 sensors first, because the past PM2.5 of the station carries almost all the useful information. Then use **ElasticNet**: it needs seconds to train, is easy to explain, and its test RMSE is not significantly different from that of the Transformer. Its inputs can probably be reduced to the PM2.5 history, because removing each other group changes almost nothing; we did not test a model with the history alone. With very short records, XGBoost is also a good choice (best with 10 % of the training dates). The Transformer becomes interesting when many stations and a GPU are available. None of these models should be used alone to warn about pollution peaks.
 

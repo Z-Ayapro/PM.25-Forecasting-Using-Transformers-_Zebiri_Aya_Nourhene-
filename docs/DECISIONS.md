@@ -35,7 +35,8 @@ Numbers behind these decisions are in `results/BXX-YY/auxiliary/` and `reports/s
 | 30 | CSV vocabulary | Diebold-Mariano rows use comparison_type `bootstrap_diff` and test_used `diebold_mariano`; variants `remove_pm25_history` and `without_missing_indicator`; persistence search_strategy `none` | no matching value in the specification |
 | 31 | Importance | 5 repeats, seed 42 model; gases are absent from training in temporal fold 1, so their importance there is 0 | same method for the three models |
 | 32 | log1p with ElasticNet | Kept in ablation.csv although fold 3 explodes | an honest negative result |
-| 33 | Not done | horizons 3 and 7, SHAP | optional in the brief |
+| 33 | Optional horizons 3 and 7 | Official temporal validation blocks; training targets stop h days before; settings of the one-day model of the same fold; test period not used | no time for a new search; the test may be used once only |
+| 34 | Optional SHAP | Exact Shapley values of the 11 base variables, 200 days per temporal fold, absent variable = training average; checked against the shap library | same definition for the three models |
 
 ## Disclosure: contact with the test period before phase 7
 - Before this version of the project, persistence and 7-day-mean RMSE were computed on 2025 and 2026 data in an abandoned attempt.

@@ -5,6 +5,7 @@ We predict the PM2.5 of tomorrow at western Mediterranean stations from data ava
 - **Its advantage over simple models is small:** on the test, 2.5 % below XGBoost and 2.6 % below ElasticNet. Against XGBoost the difference is statistically significant on RMSE; against ElasticNet it is not. Neither difference is large enough to matter in practice by our 5 % rule.
 - **Almost all the information comes from past PM2.5.** Removing satellite, gas or weather variables hardly changes the error.
 - **All trained models underestimate polluted days.** Above 25 µg/m³, persistence has a lower RMSE.
+- **The advantage of the Transformer does not extend to longer horizons:** in temporal validation, XGBoost has the lowest RMSE at 3 days and ElasticNet at 7 days.
 - **Recommendation:** for a region with few data, keep PM2.5 sensors and start with ElasticNet: almost the same quality at a much lower cost.
 
 # 1. Introduction
@@ -104,6 +105,23 @@ The order on the test confirms the cross-validation. The mean R² of 0.50 means 
 
 - With only 10 % of the training dates, the Transformer is the worst trained model (7.02), while XGBoost already reaches 6.80. From 25 % on, the Transformer is the best. By the 5 % rule, all models are already on their plateau at 10 %.
 - Changing the seed, d_model or the learning rate moves the inner RMSE by at most 0.05 µg/m³. The result does not depend on a lucky setting.
+
+## Longer horizons (optional part)
+Mean of the 5 temporal folds. The settings are those selected for one day ahead, without a new search, and the final test period was not used.
+
+| horizon | Persistence, RMSE / MAE | ElasticNet, RMSE / MAE | XGBoost, RMSE / MAE | Transformer, RMSE / MAE | R² Transformer |
+|---|---|---|---|---|---|
+| 1 day | 7.75 / 3.24 | 6.82 / 3.24 | 6.80 / 3.23 | 6.70 / 3.21 | 0.40 |
+| 3 days | 9.79 / 4.67 | 7.93 / 4.22 | 7.89 / 4.20 | 7.93 / 4.25 | 0.19 |
+| 7 days | 10.73 / 5.26 | 8.35 / 4.57 | 8.52 / 4.63 | 8.52 / 4.80 | 0.09 |
+
+
+![Error by horizon (left, centre) and mean absolute SHAP values (right)](../figures/28_horizon_shap.png)
+
+- The error grows with the horizon. For the Transformer, the RMSE goes from 6.70 (1 day) to 7.93 (3 days) and 8.52 (7 days).
+- Lowest mean RMSE: Transformer at 1 day, XGBoost at 3 days, ElasticNet at 7 days. As for one day, 5 folds are too few to prove a difference (`comparisons.csv`).
+- Against persistence, the RMSE of the Transformer is 13 %, 19 % and 21 % lower at 1, 3 and 7 days. All trained models gain more over persistence when the horizon grows.
+- On MAE the Transformer is behind both simple models at 3 and 7 days (4.80 at 7 days, against 4.57 for ElasticNet). Settings chosen for one day may be less suitable here: we did not check this.
 
 # 9. Statistical analysis
 ## Cross-validation: paired Wilcoxon test on 5 folds
@@ -238,6 +256,12 @@ Permutation importance: all values of one variable are shuffled between samples,
 
 Thresholds: ρ above 0.8 and Jaccard top 5 above 0.60. Both are met in 5 of 24 comparisons. PM2.5 history is first in all 45 fitted models. The order of the other variables is mostly not stable (except for ElasticNet between validation schemes), because their importances are close to zero and change with the period. With only 11 variables, two random top-5 lists already overlap (Jaccard about 0.3).
 
+## SHAP values (optional part)
+Exact Shapley values of the same 11 variables, for 200 random days of each temporal fold (figure in section 8, right panel). A removed variable is set to its training average.
+
+- PM2.5 history is first in 15 of 15 fitted models. It carries 76 % for ElasticNet, 87 % for XGBoost, 53 % for Transformer of the total absolute effect.
+- The rank correlation with permutation importance is 0.92 (ElasticNet), 0.75 (XGBoost), 0.70 (Transformer). The two methods answer different questions: SHAP measures how much a variable moves the prediction, permutation measures how much it improves it.
+
 ## Local cases
 Five days of temporal fold 5, chosen from the observed values only. The effect of a variable is the prediction minus the prediction with this variable set to its training average.
 
@@ -256,7 +280,7 @@ The prediction follows the PM2.5 of recent days and is pulled towards the averag
 
 # 13. Discussion
 - **RQ1:** yes against persistence on RMSE. Against ElasticNet and XGBoost the Transformer is first, but by a margin without practical importance, and not on MAE.
-- **RQ2:** the ranking by RMSE holds in time, at new stations and in the final test. Errors vary much more between periods and stations than between models.
+- **RQ2:** for one day ahead, the first place of the Transformer on RMSE holds in time, at new stations and in the final test. It does not hold at 3 and 7 days. Errors vary much more between periods and stations than between models.
 - **RQ3:** the main finding (past PM2.5) is stable. The ranking of the secondary variables is not and should not be interpreted.
 - **RQ4:** see the table. The Transformer costs much more to tune and train, for a gain of about 0.1 µg/m³ over a linear model.
 
@@ -272,12 +296,12 @@ These results agree with [4]: when the signal is short and simple, a linear mode
 # 14. Limitations
 - **Data:** many days without satellite data; possible clear-sky bias; unknown origin of some predictors; likely sensor errors; stations concentrated in some areas; neighbouring stations share the same pixels.
 - **Operation:** satellite and reanalysis data arrive with a delay, so a real system could not always use the values of day t. The ablation suggests that this would cost little.
-- **Design:** only 5 folds, few extreme days, one-day horizon only.
+- **Design:** only 5 folds and few extreme days. The 3 and 7 day forecasts reuse the one-day settings and have no final test.
 - **Computation:** 15 trials instead of 50, on a CPU. A larger search might change small differences.
 - **Transparency:** the exploratory analysis described the test period, and an abandoned early attempt computed the errors of two simple rules on it. These facts were not used to choose any setting. The statistical tests and explanations were computed after the final test and changed no setting.
 
 # 15. Conclusion
-A small Transformer forecasts next-day PM2.5 with an RMSE of 5.24 µg/m³ on unseen months, 11 % better than persistence. It is the best of the four models on RMSE, but the gain over simpler models is small.
+A small Transformer forecasts next-day PM2.5 with an RMSE of 5.24 µg/m³ on unseen months, 11 % better than persistence. It is the best of the four models on RMSE, but the gain over simpler models is small, and it disappears at 3 and 7 days.
 
 **Recommendation for a data-sparse region:** install or keep PM2.5 sensors first, because the past PM2.5 of the station carries almost all the useful information. Then use **ElasticNet**: it needs seconds to train, is easy to explain, and its test RMSE is not significantly different from that of the Transformer. Its inputs can probably be reduced to the PM2.5 history, because removing each other group changes almost nothing; we did not test a model with the history alone. With very short records, XGBoost is also a good choice (best with 10 % of the training dates). The Transformer becomes interesting when many stations and a GPU are available. None of these models should be used alone to warn about pollution peaks.
 
