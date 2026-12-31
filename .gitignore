@@ -15,3 +15,4 @@ results/smoke/
 results/**/optuna/
 *.tmp
 logs/
+reports/generated/
