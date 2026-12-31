@@ -109,7 +109,7 @@ No model was changed after the final test: the analyses below changed no setting
 
 
 def write(k, subtitle, text):
-    out = C.ROOT / f"reports/generated/Report_Milestone_{k}_G19.pdf"; foot = f"G19, Transformer. Milestone {k}: {subtitle}"
+    out = C.ROOT / f"reports/generated/Report_Milestone_{k}_G19.pdf"; out.parent.mkdir(parents=True, exist_ok=True); foot = f"G19, Transformer. Milestone {k}: {subtitle}"
     B = [Paragraph("Next-day PM2.5 forecasting at Mediterranean stations with a Transformer", ParagraphStyle("t", fontName="DB", fontSize=17, leading=23, textColor=NAVY, spaceAfter=6)), Paragraph(f"Milestone {k} report: {subtitle}. Group G19", ParagraphStyle("s", parent=P0, fontSize=11, leading=15)), Paragraph(f"Zebiri Aya Nourhene. Supervisor: Ms. Bellatar. Master 1 Data Science, 2026-2027. {DATE}", P0), Spacer(1, 8)] + md(number(text))
     def deco(c, d): c.setFont("D", 7); c.setFillColor(colors.HexColor("#777777")); c.drawString(1.8 * cm, 1 * cm, foot); c.drawRightString(A4[0] - 1.8 * cm, 1 * cm, str(d.page))
     SimpleDocTemplate(str(out), pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.5 * cm, bottomMargin=1.6 * cm, title=f"PM2.5 forecasting, Milestone {k}, G19", author="Zebiri Aya Nourhene").build(B, onFirstPage=deco, onLaterPages=deco); print(out.name)

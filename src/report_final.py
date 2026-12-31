@@ -8,7 +8,7 @@ from src.report_milestone import *
 from src.sections_phase1 import table
 from src.splits import inner_split
 
-OUT = C.ROOT / "reports/generated/Final_Report_G19.pdf"; N = NAMES; T_ = "transformer_pm25"; TR = ["elasticnet_pm25", "xgb_pm25", T_]
+OUT = C.ROOT / "reports/generated/Final_Report_G19.pdf"; OUT.parent.mkdir(parents=True, exist_ok=True); N = NAMES; T_ = "transformer_pm25"; TR = ["elasticnet_pm25", "xgb_pm25", T_]
 gain = lambda x, y: 100 * (y - x) / y
 nice = lambda b: {"pm25": "PM2.5 history", "temperature_celsius": "temperature", "pressure_mb": "pressure", "wind_u": "wind u", "wind_v": "wind v", "missing_indicators": "missing indicators"}.get(b, b)
 pv = lambda p: "< 0.001" if p < .001 else f"{p:.3f}"
