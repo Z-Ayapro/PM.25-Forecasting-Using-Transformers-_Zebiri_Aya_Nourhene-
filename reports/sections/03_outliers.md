@@ -1,7 +1,7 @@
 # Step 3. Outliers
 
 ## Methods
-IQR, |z| > 3, Isolation Forest and LOF (the last two flag a fixed 2 %). Every PM2.5 value above 100 µg/m³ was compared with other sites within 50 km on the same day. Likely episode: neighbour median at least 25 µg/m³. Likely error: neighbour median below 25, or the same extreme value recorded twice at one station. Undetermined: no neighbour.
+IQR, |z| > 3, Isolation Forest and LOF (the last two flag a fixed 2%). The four methods are applied to the station-days with a satellite row; Isolation Forest and LOF use PM2.5 together with AOD and weather. Every PM2.5 value above 100 µg/m³ was compared with other sites within 50 km on the same day. Likely episode: neighbour median at least 25 µg/m³. Likely error: neighbour median below 25, or the same extreme value recorded twice at one station. Undetermined: no neighbour.
 
 ## Results
 | method | n | pct | median_pm25 | jaccard_IQR | jaccard_z | jaccard_IF | jaccard_LOF |
@@ -34,7 +34,9 @@ Likely episodes:
 | 2022-03-24 | PALACIO CONGRESOS | 114 | 1 | 91 |
 | 2022-03-16 | GRANADA - NORTE | 109.6 | 1 | 91.2 |
 
-![Histograms and boxplots](../figures/02_histograms_boxplots.png)
+Figure 1 shows the distribution and the extreme values of the variables.
+
+![Figure 1. Histograms and boxplots of the variables](../figures/02_histograms_boxplots.png)
 
 ## Interpretation
 - The four methods agree poorly (low Jaccard values), so none of them can be used as an automatic deletion rule.

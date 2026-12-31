@@ -37,7 +37,7 @@ Provenance:
 | satellite file: rows with missing AOD | 0 | proven |
 | satellite file: calendar days without any row | 1031 of 3424 | proven |
 | satellite rows present, share of 100 points x days (%) | 48.0 | proven |
-| rows without AOD were dropped upstream (explains ~50 % coverage) | consistent with the three lines above | hypothesis |
+| rows without AOD were dropped upstream (explains ~50% coverage) | consistent with the three lines above | hypothesis |
 | first date with NO2 / CO / O3 | 2018-09-16 / 2018-09-16 / 2018-11-11 | proven; compatible with Sentinel-5P (launched October 2017) |
 | gas values missing after first O3 date | 0 | proven; zero cloud gaps suggests gap filling or dropped rows (hypothesis) |
 | rows where NO2/CO indicators differ from O3 | 0 / 311 | proven |
@@ -63,7 +63,11 @@ Comparison with our first Milestone 1 version (merged file, same rules as then):
 | mean lag-1 ACF, row lag | 0.48 | - |
 | mean lag-1 ACF, calendar lag | 0.60 | - |
 
-![Station map](../figures/10_station_map.png)
+Figure 1 shows the position of the stations. Figure 2 shows the variable to predict: most days are low and a few are very high (skewness 14.8), and the logarithm makes the distribution much more symmetric.
+
+![Figure 1. Map of the stations](../figures/10_station_map.png)
+
+![Figure 2. Distribution of daily PM2.5 (left) and of its logarithm (right)](../figures/01_target_distribution.png)
 
 ## Interpretation
 - The merged file is an exact inner join. It keeps only days with a satellite row, so it silently removes many valid PM2.5 days.

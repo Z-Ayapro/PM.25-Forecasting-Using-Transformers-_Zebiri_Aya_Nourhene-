@@ -31,6 +31,7 @@ stats:
 report:
 	$(PY) -m src.report_milestone
 	$(PY) -m src.report_final
+	$(PY) -m src.report_by_milestone
 	$(PY) -m src.slides
 validate:
 	$(PY) -m src.validate_outputs

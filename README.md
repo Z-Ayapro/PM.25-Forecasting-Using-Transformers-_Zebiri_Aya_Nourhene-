@@ -9,7 +9,9 @@ At the end of day *t* we predict PM2.5 on day *t+1* at the same station, using o
 |---|---|---|---|---|
 | final test, run once | 5.24 | 5.37 | 5.37 | 5.88 |
 
-- Final report: `reports/Final_Report_G19.pdf`. Details of steps 1 to 10: `reports/Report_Milestones_1_2_G19.pdf`.
+- Final global report: `reports/Final_Report_G19.pdf`.
+- One report per milestone: `reports/Report_Milestone_1_G19.pdf` (data), `reports/Report_Milestone_2_G19.pdf` (models), `reports/Report_Milestone_3_G19.pdf` (statistics and explainability).
+- These four PDFs are the submitted versions, laid out by hand. `make report` writes its automatic versions to `reports/generated/` and never overwrites them.
 - Optional parts included: 3 and 7 day forecasts (temporal validation only) and exact SHAP values.
 - Slides with notes: `presentation/Slides_G19.pptx`.
 

@@ -66,7 +66,7 @@ Simple English. Every number comes from the files in `results/BXX-YY/`.
 ## Optional parts: 4 more questions
 26. **What happens 3 and 7 days ahead?** The error grows: the Transformer goes from 6.70 to 7.93 and 8.52 (RMSE, temporal folds). XGBoost is first at 3 days (7.89) and ElasticNet at 7 days (8.35). These differences are not significant.
 27. **Why is there no final test for these horizons?** The test period had already been used once. I used temporal cross-validation only.
-28. **What is SHAP?** It divides a prediction between the variables, as if they were players sharing a gain. I computed all 2,048 combinations of the 11 variables, so the values are exact. A removed variable is replaced by its training average.
+28. **What is SHAP?** It divides a prediction between the variables, as if they were players sharing a gain. I computed all 2,048 combinations of the 11 variables, so the values are exact. A removed variable is replaced by its training average (by 0 for the calendar and the missingness indicators of the Transformer, which are not scaled).
 29. **Does SHAP agree with permutation importance?** On the main point, yes: past PM2.5 is first in all 15 models. For the Transformer it carries 53 % of the total effect, so the other variables move its prediction, but permutation and ablation show that they hardly improve it.
 
 ## Weak points: say them before the jury does

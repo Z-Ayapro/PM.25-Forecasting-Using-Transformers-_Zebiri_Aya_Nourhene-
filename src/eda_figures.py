@@ -13,7 +13,7 @@ name = lambda v: SHORT.get(v, v)
 
 def distributions(x):
     y = x.pm25; f, ax = plt.subplots(1, 2, figsize=(9, 2.9)); ax[0].hist(y.clip(upper=80), 80, color=BLUE); ax[0].set(title=f"PM2.5 clipped at 80 (skewness {y.skew():.1f}, max {y.max():.0f})", xlabel="µg/m³", ylabel="station-days")
-    for t in (25, 50): ax[0].axvline(t, color=RED, lw=1); ax[0].text(t + 1, ax[0].get_ylim()[1] * .85, f"> {t}: {100 * (y > t).mean():.2f} %", fontsize=8)
+    for t in (25, 50): ax[0].axvline(t, color=RED, lw=1); ax[0].text(t + 1, ax[0].get_ylim()[1] * .85, f"> {t}: {100 * (y > t).mean():.2f}%", fontsize=8)
     ax[1].hist(np.log1p(y), 80, color=BLUE); ax[1].set(title=f"log1p(PM2.5) (skewness {np.log1p(y).skew():.2f})", xlabel="log1p(µg/m³)"); save(f, "01_target_distribution")
     f, ax = plt.subplots(2, 9, figsize=(16, 4), gridspec_kw={"height_ratios": [3, 1]})
     for i, v in enumerate(C.VARIABLES):

@@ -10,7 +10,7 @@ def clean():
     x.to_parquet(C.PROC / "clean.parquet"); st.to_csv(C.AUX / "stations.csv", index=False); log.to_csv(C.AUX / "cleaning_log.csv", index=False)
     audit.milestone1_checks(merged).to_csv(C.AUX / "milestone1_checks.csv", index=False); p, g = audit.provenance(pm, sat, merged, x, st); p.to_csv(C.AUX / "provenance.csv", index=False); g.to_csv(C.AUX / "gas_availability_by_year.csv")
     audit.classify_extremes(x, st).to_csv(C.AUX / "extremes.csv", index=False); audit.unusual(x).to_csv(C.AUX / "unusual.csv", index=False); print(log.to_string())
-    b = x.assign(level=pd.cut(x.pm25, [0, 10, 25, 50, 500], labels=["<10", "10-25", "25-50", ">50"])).groupby("level", observed=True).has_satellite_row.agg(n="size", pct_with_satellite=lambda s: 100 * s.mean()).round(1); b.to_csv(C.AUX / "satellite_coverage_by_level.csv"); print(b)
+    b = x.assign(level=pd.cut(x.pm25, [0, 10, 25, 50, 500], right=False, labels=["<10", "10-25", "25-50", ">50"])).groupby("level", observed=True).has_satellite_row.agg(n="size", pct_with_satellite=lambda s: 100 * s.mean()).round(1); b.to_csv(C.AUX / "satellite_coverage_by_level.csv"); print(b)
     m = 100 * x.groupby(x.date.dt.strftime("%Y-%m"))[C.PREDICTORS].agg(lambda s: s.isna().mean()); m.round(1).to_csv(C.AUX / "missing_by_month.csv"); (100 * x.groupby("station_id")[C.PREDICTORS].agg(lambda s: s.isna().mean())).round(1).to_csv(C.AUX / "missing_by_station.csv")
 
 
