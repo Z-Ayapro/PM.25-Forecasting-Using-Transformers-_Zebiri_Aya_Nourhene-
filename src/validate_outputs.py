@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from src import config as C
 
-SPEC = (C.ROOT / "docs/CSV_FORMAT.md").read_text(encoding="utf-8")
+SPEC = (C.ROOT / "configs/csv_format.md").read_text(encoding="utf-8")
 FILES = ["Exploratory_Data", "Exploratory_temporal", "results", "hyperparameters", "feature_importance", "comparisons", "experiments", "ablation", "ranking_stability"]
 VOCAB = {("results", "dataset_split"): {"train", "validation", "test", "future_test"}, ("results", "cv_scheme"): {"temporal", "spatial", "random_diagnostic", "spatio_temporal_blocked"}, ("results", "cv_purpose"): {"selection", "diagnostic", "generalization"}, ("results", "niveau"): {"fold", "repetition", "global"}, ("results", "metric"): {"rmse", "mae", "r2", "mape", "smape", "nrmse", "mase"},
          ("results", "robustness_variant"): {"reference", "hp_up", "hp_down", "seed_0", "seed_1", "seed_2"}, ("feature_importance", "method"): {"permutation", "shap"}, ("comparisons", "comparison_type"): {"paired_wilcoxon", "bootstrap_diff", "permutation", "optimism_gap_temporal", "optimism_gap_spatial", "horizon_wise"}, ("comparisons", "test_used"): {"wilcoxon", "permutation", "friedman", "diebold_mariano"},
