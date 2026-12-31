@@ -5,19 +5,19 @@ from src import config as C
 
 read = lambda f, **k: pd.read_csv(C.AUX / f, **k)
 table = lambda d: "| " + " | ".join(map(str, d.columns)) + " |\n|" + "---|" * d.shape[1] + "\n" + "\n".join("| " + " | ".join("" if pd.isna(v) else f"{v:g}" if isinstance(v, float) else str(v) for v in r) + " |" for r in d.itertuples(index=False)) + "\n"
-fig = lambda n, t: f"![{t}](../figures/{n}.png)\n"
-IMG = r"!\[(?:Figure (\d+)\. )?(.*)\]\(\.\./figures/(\w+)\.png\)"
+fig = lambda n, t: f"![{t}](../../figures/{n}.png)\n"
+IMG = r"!\[(?:Figure (\d+)\. )?(.*)\]\(\.\./\.\./figures/(\w+)\.png\)"
 
 
 def number(text):
     """numbers the captions in order of appearance and turns [[figure_name]] into "Figure k"; every figure must be cited"""
     k = {m[3]: i for i, m in enumerate(re.finditer(IMG, text), 1)}; cited = set(re.findall(r"\[\[(\w+)\]\]", text)); assert cited == set(k), cited ^ set(k); text = re.sub(r"(?<=\d) %", "%", text)
-    return re.sub(r"\[\[(\w+)\]\]", lambda m: f"Figure {k[m[1]]}", re.sub(IMG, lambda m: f"![Figure {k[m[3]]}. {m[2]}](../figures/{m[3]}.png)", text))
+    return re.sub(r"\[\[(\w+)\]\]", lambda m: f"Figure {k[m[1]]}", re.sub(IMG, lambda m: f"![Figure {k[m[3]]}. {m[2]}](../../figures/{m[3]}.png)", text))
 
 
 def tokens(text):
     """inverse of number, so that a section can be numbered again inside another report"""
-    k = {m[1]: m[3] for m in re.finditer(IMG, text)}; return re.sub(r"\bFigure (\d+)\b", lambda m: f"[[{k[m[1]]}]]", re.sub(IMG, r"![\2](../figures/\3.png)", text))
+    k = {m[1]: m[3] for m in re.finditer(IMG, text)}; return re.sub(r"\bFigure (\d+)\b", lambda m: f"[[{k[m[1]]}]]", re.sub(IMG, r"![\2](../../figures/\3.png)", text))
 
 
 def effect():

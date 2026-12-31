@@ -27,9 +27,9 @@ Share of station-days without a satellite row, by station: median 38%, from 19% 
 
 Figure 1 shows when each variable is missing, and Figure 2 shows on which days each station measured PM2.5.
 
-![Figure 1. Missing values by period](../figures/03_missingness.png)
+![Figure 1. Missing values by period](../../figures/03_missingness.png)
 
-![Figure 2. PM2.5 coverage by station](../figures/04_station_coverage.png)
+![Figure 2. PM2.5 coverage by station](../../figures/04_station_coverage.png)
 
 ## Interpretation
 - When a satellite row exists, AOD and weather are always present. Gases are missing only at the beginning of the record (before 2018-09-16 for NO2 and CO, 2018-11-11 for O3), so this is structural, not random.

@@ -98,7 +98,7 @@ Our Transformer is encoder-only: linear projection, positional encoding, pre-nor
 
 [[29_architecture]] follows one sample through the model.
 
-![Architecture of the final Transformer. The numbers above the arrows are the sizes of the data](../figures/29_architecture.png)
+![Architecture of the final Transformer. The numbers above the arrows are the sizes of the data](../../figures/29_architecture.png)
 
 ElasticNet and XGBoost receive tabular features from the same 14 days: PM2.5 lags, means, standard deviations and maxima, and recent values of the other variables.
 
@@ -110,7 +110,7 @@ ElasticNet and XGBoost receive tabular features from the same 14 days: PM2.5 lag
 - Of 54 values above 100 µg/m³, 45 look like sensor errors. They are kept and flagged, because this cannot be proven.
 - 22 stations exist only in the test period. The origin of some predictors and the dataset licence could not be verified.
 
-![PM2.5 seasonality and drift](../figures/06_seasonality_drift.png)
+![PM2.5 seasonality and drift](../../figures/06_seasonality_drift.png)
 
 # 7. Experimental protocol
 | Element | Choice |
@@ -134,7 +134,7 @@ The planned 50 trials were reduced to 15 because only a CPU was available. Optun
 
 CI: bootstrap over the 5 folds. CV %: standard deviation divided by the mean.
 
-![Temporal validation: RMSE by fold (left) and by observed PM2.5 level, folds pooled (right)](../figures/20_cv_results.png)
+![Temporal validation: RMSE by fold (left) and by observed PM2.5 level, folds pooled (right)](../../figures/20_cv_results.png)
 
 - The three trained models are very close ([[20_cv_results]], left). The Transformer is best in {wins} of the 5 temporal folds. Without fold 3, which contains most extreme values, ElasticNet is slightly better ({no3['elasticnet_pm25']:.2f} against {no3[T_]:.2f}).
 - The panel by pollution level ([[20_cv_results]], right) describes the **temporal validation, not the final test**. Between 25 and 50 µg/m³ the order is different: here the Transformer has the lowest RMSE and persistence the highest ({lc_[T_]:.1f} against {lc_[P_]:.1f}), while on the final test persistence has the lowest ({lt[P_]:.1f} against {lt[T_]:.1f}).
@@ -145,14 +145,14 @@ CI: bootstrap over the 5 folds. CV %: standard deviation divided by the mean.
 ## Final test
 {table(ts)}
 
-![Final test: RMSE of the four models for each month](../figures/21_final_test_by_month.png)
+![Final test: RMSE of the four models for each month](../../figures/21_final_test_by_month.png)
 
 For the mean RMSE, the order on the test confirms the cross-validation. The error changes much more between months than between models ([[21_final_test_by_month]]). The mean R² of {a.r2[T_]:.2f} means that about half of the day-to-day variation remains unexplained.
 
 ## Training size and sensitivity
 [[22_robustness]] shows two checks: less training data, and small changes of the final settings.
 
-![Training size (left) and sensitivity of the three best configurations (right)](../figures/22_robustness.png)
+![Training size (left) and sensitivity of the three best configurations (right)](../../figures/22_robustness.png)
 
 - [[22_robustness]] (left): with only 10% of the training dates, the Transformer is the worst trained model ({Z.loc[T_, .1]:.2f}), while XGBoost already reaches {Z.loc['xgb_pm25', .1]:.2f}. From 25% on, the Transformer is the best. By the 5% rule, all models are already on their plateau at 10%.
 - [[22_robustness]] (right): changing the seed, d_model or the learning rate moves the inner RMSE by at most {sm.rmse.max() - sm.rmse.min():.2f} µg/m³. The result does not depend on a lucky setting.
@@ -163,7 +163,7 @@ Mean of the 5 temporal folds. The settings are those selected for one day ahead,
 
 {table(hz)}
 
-![Error by horizon (left, centre) and mean absolute SHAP values (right)](../figures/28_horizon_shap.png)
+![Error by horizon (left, centre) and mean absolute SHAP values (right)](../../figures/28_horizon_shap.png)
 
 - The error grows with the horizon ([[28_horizon_shap]], left and centre). For the Transformer, the RMSE goes from {xr(1, T_):.2f} (1 day) to {xr(3, T_):.2f} (3 days) and {xr(7, T_):.2f} (7 days).
 - Lowest mean RMSE: {', '.join(f"{N[first[h]]} at {h} day{'s' if h > 1 else ''}" for h in (1, 3, 7))}. As for one day, 5 folds are too few to prove a difference (`comparisons.csv`).
@@ -192,7 +192,7 @@ Each variant reuses the settings of the full model of the same fold. The table g
 
 {table(ab)}
 
-![Change of RMSE with 95% bootstrap intervals](../figures/23_ablation.png)
+![Change of RMSE with 95% bootstrap intervals](../../figures/23_ablation.png)
 
 - **PM2.5 history is the only essential input** ({d('remove_pm25_history'):+.2f} for the Transformer). This variant represents a place without a sensor: there, the model is much weaker.
 - Using only the value of today (*remove lags rolling*) costs the Transformer just {d('remove_lags_rolling'):+.2f}. The 13 earlier days add little.
@@ -203,7 +203,7 @@ Each variant reuses the settings of the full model of the same fold. The table g
 # 11. Error analysis
 [[25_error_analysis]] shows the errors by prediction, season and pollution level.
 
-![Errors on the final test](../figures/25_error_analysis.png)
+![Errors on the final test](../../figures/25_error_analysis.png)
 
 - **All models smooth the peaks.** Above 50 µg/m³ the Transformer predicts {abs(lv.loc[('>50', T_)].bias):.0f} µg/m³ too low on average, persistence {abs(lv.loc[('>50', 'persistence_pm25')].bias):.0f}. Below 10 µg/m³ it predicts {lv.loc[('<10', T_)].bias:.1f} too high.
 - Winter is the hardest season (Transformer RMSE {se.loc['winter', T_]:.2f}, summer {se.loc['summer', T_]:.2f}).
@@ -211,7 +211,7 @@ Each variant reuses the settings of the full model of the same fold. The table g
 
 [[26_station_errors]] shows where the errors are large.
 
-![Transformer RMSE by station on the final test](../figures/26_station_errors.png)
+![Transformer RMSE by station on the final test](../../figures/26_station_errors.png)
 
 Six largest errors of the Transformer:
 
@@ -221,7 +221,7 @@ Most are sudden rises that nothing in the input announced. Some may be sensor er
 
 [[30_forecast_examples]] shows real forecasts. At {hi.sensor_name}, both models follow the general level but smooth the variations. At {ho.sensor_name}, the value of {pk['y']:.0f} µg/m³ on {pk['date'].day} {pk['date']:%B %Y} is missed by both (Transformer {pk['pred']:.0f}, ElasticNet {pk['pred_e']:.0f}).
 
-![Observed PM2.5 and next-day forecasts, from the saved predictions of the final test (Transformer: mean of 3 seeds). Top: {hi.sensor_name}, a typical case, because its Transformer RMSE ({hi.rmse:.2f}) is the closest to the median of the {fc['n']} stations with at least {RF.MIN_DAYS} test days. Bottom: {ho.sensor_name}, chosen on purpose as a difficult case, because it has the largest error of the test. Each panel shows the first {RF.DAYS} days of the station in the test period. Lines are cut on days without a test sample. The vertical scales differ](../figures/30_forecast_examples.png)
+![Observed PM2.5 and next-day forecasts, from the saved predictions of the final test (Transformer: mean of 3 seeds). Top: {hi.sensor_name}, a typical case, because its Transformer RMSE ({hi.rmse:.2f}) is the closest to the median of the {fc['n']} stations with at least {RF.MIN_DAYS} test days. Bottom: {ho.sensor_name}, chosen on purpose as a difficult case, because it has the largest error of the test. Each panel shows the first {RF.DAYS} days of the station in the test period. Lines are cut on days without a test sample. The vertical scales differ](../../figures/30_forecast_examples.png)
 
 # 12. Explainability
 ## Global importance
@@ -229,7 +229,7 @@ Permutation importance: all values of one variable are shuffled between samples,
 
 {table(im)}
 
-![Permutation importance](../figures/24_importance.png)
+![Permutation importance](../../figures/24_importance.png)
 
 - PM2.5 history dominates in the three models ([[24_importance]]). Next come {'; '.join(f"for {N[m]}: {', '.join(nice(b) for b in second[m].index)}" for m in TR)}, with very small values.
 - An importance near zero, or negative, means that shuffling the variable does not hurt. This agrees with the ablation.
@@ -250,7 +250,7 @@ Five days of temporal fold 5, chosen from the observed values only. The effect o
 
 {table(lc)}
 
-![Effect of each variable on five predictions](../figures/27_local_cases.png)
+![Effect of each variable on five predictions](../../figures/27_local_cases.png)
 
 In [[27_local_cases]], the prediction follows the PM2.5 of recent days and is pulled towards the average. These effects describe the models, not the physical causes of pollution.
 
@@ -262,7 +262,7 @@ In [[27_local_cases]], the prediction follows the PM2.5 of recent days and is pu
 
 {table(cost)}
 
-![Time of the final search on our CPU (log scale) and RMSE on the final test. Persistence has no training, so it is a horizontal line. The vertical axis does not start at zero](../figures/31_cost_benefit.png)
+![Time of the final search on our CPU (log scale) and RMSE on the final test. Persistence has no training, so it is a horizontal line. The vertical axis does not start at zero](../../figures/31_cost_benefit.png)
 
 These results are consistent with Zeng et al. [4], although they studied long-term forecasting and our main horizon is one day: when the signal is short and simple, a linear model is hard to beat.
 

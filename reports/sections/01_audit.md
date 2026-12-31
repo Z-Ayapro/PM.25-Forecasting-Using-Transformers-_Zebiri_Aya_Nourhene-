@@ -65,9 +65,9 @@ Comparison with our first Milestone 1 version (merged file, same rules as then):
 
 Figure 1 shows the position of the stations. Figure 2 shows the variable to predict: most days are low and a few are very high (skewness 14.8), and the logarithm makes the distribution much more symmetric.
 
-![Figure 1. Map of the stations](../figures/10_station_map.png)
+![Figure 1. Map of the stations](../../figures/10_station_map.png)
 
-![Figure 2. Distribution of daily PM2.5 (left) and of its logarithm (right)](../figures/01_target_distribution.png)
+![Figure 2. Distribution of daily PM2.5 (left) and of its logarithm (right)](../../figures/01_target_distribution.png)
 
 ## Interpretation
 - The merged file is an exact inner join. It keeps only days with a satellite row, so it silently removes many valid PM2.5 days.

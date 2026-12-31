@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW, PROC = ROOT / "data/raw", ROOT / "data/processed"
 BINOME_ID = "BXX-YY"                       # placeholder until the real ID is known
 RESULTS = ROOT / "results" / BINOME_ID
-AUX, FIGS = RESULTS / "auxiliary", ROOT / "reports/figures"
+AUX, FIGS = RESULTS / "auxiliary", ROOT / "figures"
 MODEL_ID, MODEL_GROUP, SEED = "transformer_pm25", "G19", 42
 
 TEST_START = "2024-12-13"                  # first target date of the test period

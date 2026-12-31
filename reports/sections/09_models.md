@@ -34,7 +34,7 @@ The input window was compared once, with a fixed Transformer, on inner validatio
 
 Figure 1 shows the RMSE of each fold and the RMSE by pollution level.
 
-![Figure 1. Temporal validation: RMSE by fold (left) and by observed PM2.5 level, folds pooled (right)](../figures/20_cv_results.png)
+![Figure 1. Temporal validation: RMSE by fold (left) and by observed PM2.5 level, folds pooled (right)](../../figures/20_cv_results.png)
 
 Cost of the search and training on our CPU (5 jobs in parallel; time when the PC was asleep may be included in the search time):
 
@@ -97,7 +97,7 @@ One last search on the whole development set (inner temporal split) gave one con
 
 Figure 2 shows how the error changes from month to month.
 
-![Figure 2. Final test: RMSE of the four models for each month](../figures/21_final_test_by_month.png)
+![Figure 2. Final test: RMSE of the four models for each month](../../figures/21_final_test_by_month.png)
 
 ## Interpretation
 - **Final test (once, 20,456 samples from 2024-12-13):** RMSE Transformer 5.24, XGBoost 5.37, ElasticNet 5.37, Persistence 5.88. The best model is **Transformer**; the Transformer is number 1 of 4 and 10.9% better than persistence. MAE: Transformer 3.50, persistence 3.63.

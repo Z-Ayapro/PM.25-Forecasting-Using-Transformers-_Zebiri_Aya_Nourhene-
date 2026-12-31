@@ -18,7 +18,7 @@ The reports are in the reports folder. There is one report for each milestone: R
 
 We also built a dashboard to explore the data. To see it, open reports/PM25_Dashboard.html in a browser.
 
-The results are CSV files in results/BXX-YY, and the figures are in reports/figures. We wrote the reasons for our choices in docs/DECISIONS.md.
+The results are CSV files in results/BXX-YY, and the figures are in the figures folder. We wrote the reasons for our choices in docs/DECISIONS.md.
 
 ## How to run it
 

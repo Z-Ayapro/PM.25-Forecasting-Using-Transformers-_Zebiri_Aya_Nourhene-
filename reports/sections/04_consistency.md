@@ -22,15 +22,15 @@ Distributions by station, month and year; autocorrelation on true calendar lags;
 
 Figure 1 shows the changes by season and year, Figure 2 the memory of PM2.5, Figure 3 the link between each predictor and PM2.5 at different delays, Figure 4 the correlations between variables, and Figure 5 the differences between stations.
 
-![Figure 1. Seasonality and drift of PM2.5](../figures/06_seasonality_drift.png)
+![Figure 1. Seasonality and drift of PM2.5](../../figures/06_seasonality_drift.png)
 
-![Figure 2. Autocorrelation (ACF) and partial autocorrelation (PACF) of PM2.5](../figures/07_acf_pacf.png)
+![Figure 2. Autocorrelation (ACF) and partial autocorrelation (PACF) of PM2.5](../../figures/07_acf_pacf.png)
 
-![Figure 3. Lead-lag correlations with PM2.5](../figures/08_lead_lag.png)
+![Figure 3. Lead-lag correlations with PM2.5](../../figures/08_lead_lag.png)
 
-![Figure 4. Correlations between variables](../figures/05_correlations.png)
+![Figure 4. Correlations between variables](../../figures/05_correlations.png)
 
-![Figure 5. PM2.5 distribution by station](../figures/11_station_distributions.png)
+![Figure 5. PM2.5 distribution by station](../../figures/11_station_distributions.png)
 
 ## Interpretation
 - Yesterday's value carries most of the memory: the PACF is close to zero after lag 1. Persistence will be a serious baseline, and a long window may bring little.

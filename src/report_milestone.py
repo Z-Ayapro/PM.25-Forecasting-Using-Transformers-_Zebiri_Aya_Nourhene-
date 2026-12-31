@@ -94,7 +94,7 @@ The input window was compared once, with a fixed Transformer, on inner validatio
 
 [[20_cv_results]] shows the RMSE of each fold and the RMSE by pollution level.
 
-![Temporal validation: RMSE by fold (left) and by observed PM2.5 level, folds pooled (right)](../figures/20_cv_results.png)
+![Temporal validation: RMSE by fold (left) and by observed PM2.5 level, folds pooled (right)](../../figures/20_cv_results.png)
 
 Cost of the search and training on our CPU (5 jobs in parallel; time when the PC was asleep may be included in the search time):
 
@@ -143,7 +143,7 @@ One last search on the whole development set (inner temporal split) gave one con
 
 [[21_final_test_by_month]] shows how the error changes from month to month.
 
-![Final test: RMSE of the four models for each month](../figures/21_final_test_by_month.png)
+![Final test: RMSE of the four models for each month](../../figures/21_final_test_by_month.png)
 
 ## Interpretation
 {L[0]}

@@ -36,7 +36,7 @@ Likely episodes:
 
 Figure 1 shows the distribution and the extreme values of the variables.
 
-![Figure 1. Histograms and boxplots of the variables](../figures/02_histograms_boxplots.png)
+![Figure 1. Histograms and boxplots of the variables](../../figures/02_histograms_boxplots.png)
 
 ## Interpretation
 - The four methods agree poorly (low Jaccard values), so none of them can be used as an automatic deletion rule.
