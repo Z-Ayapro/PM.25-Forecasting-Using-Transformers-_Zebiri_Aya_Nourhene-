@@ -1,25 +1,40 @@
-# G19: next-day PM2.5 forecasting with a Transformer
-Master 1 Data Science, 2026-2027. Zebiri Aya Nourhene. Supervisor: Ms. Bellatar.
+Next-day PM2.5 forecasting with a Transformer
 
-At the end of day *t* we predict PM2.5 on day *t+1* at the same station, using only data dated up to *t*.
+Zebiri Aya Nourhene
+Master 1 Data Science, 2026-2027
+Supervisor: Ms. Bellatar
 
-**Status:** milestones 1, 2 and 3 are done.
 
-| RMSE (µg/m³) | Transformer | XGBoost | ElasticNet | Persistence |
-|---|---|---|---|---|
-| final test, run once | 5.24 | 5.37 | 5.37 | 5.88 |
+About the project
 
-- Final global report: `reports/Final_Report_G19.pdf`.
-- One report per milestone: `reports/Report_Milestone_1_G19.pdf` (data), `reports/Report_Milestone_2_G19.pdf` (models), `reports/Report_Milestone_3_G19.pdf` (statistics and explainability).
-- These four PDFs are the submitted versions, laid out by hand. `make report` writes its automatic versions to `reports/generated/` and never overwrites them.
-- Optional parts included: 3 and 7 day forecasts (temporal validation only) and exact SHAP values.
-- Slides with notes: `presentation/Slides_G19.pptx`.
+In this project we want to predict the PM2.5 of tomorrow. At the end of each day, we use the data of a station up to that day, and we predict its PM2.5 for the next day. The technique assigned to us is the Transformer. To know if it is really useful, we compare it with three simpler models: persistence (tomorrow = today), ElasticNet and XGBoost.
 
-## Run
-1. Put `pm25.csv`, `gee_features_daily.csv` and `combined_gee_pm25.csv` in `data/raw/` (not committed).
-2. `make setup`, `make eda`, `make folds`, `make test`. Without `make`, run the commands written in the `Makefile`.
-3. `make train` (cross-validation, about 7 hours on our CPU), `make robustness` (includes the final search), `make explain`, `make stats`, `make report`, `make validate`.
-4. The final test is `make test-final`. It has already been run and a lock file refuses a second run.
 
-Outputs: `results/BXX-YY/` (CSV files), `reports/figures/`, `reports/sections/`. `BXX-YY` is a placeholder for the binome ID.
-Decisions: `docs/DECISIONS.md`.
+What we found
+
+On the final test, the Transformer has the lowest RMSE (5.24 µg/m³). XGBoost and ElasticNet both have 5.37, and persistence has 5.88. So the Transformer is better than persistence, but its gain over the two other models is small, and it is not significant against ElasticNet. We also saw that the past values of PM2.5 give almost all the useful information, and that all our trained models have difficulty with very polluted days.
+
+
+What is in the repository
+
+The reports are in the reports folder. There is one report for each milestone: Report_Milestone_1_G19.pdf explains the data, Report_Milestone_2_G19.pdf the models, and Report_Milestone_3_G19.pdf the statistical tests and the explanations. Final_Report_G19.pdf brings everything together, so it is the best one to start with. The slides are in presentation/Slides_G19.pptx.
+
+We also built a dashboard to explore the data. To see it, open reports/PM25_Dashboard.html in a browser.
+
+The results are CSV files in results/BXX-YY, and the figures are in reports/figures. We wrote the reasons for our choices in docs/DECISIONS.md.
+
+
+How to run it
+
+First, put the three data files (pm25.csv, gee_features_daily.csv and combined_gee_pm25.csv) in the data/raw folder. They are not in the repository.
+
+Then run these commands in this order: make setup, make eda, make folds, make test, make train, make robustness, make explain, make stats, make report and make validate. If you do not have make, you can copy the commands from the Makefile. Be patient with make train: it took about 7 hours on our CPU.
+
+The final test has its own command, make test-final. We already ran it once, and a lock file refuses a second run. We did this on purpose, so that we could not try again to get a better score.
+
+The command make report writes automatic versions of the reports in reports/generated. It does not change the four PDFs that we submit, because their layout was made separately.
+
+
+Limits
+
+We only had a CPU, so we did 15 trials instead of the 50 that we planned. We also tested forecasts at 3 and 7 days, but only in temporal validation, not on the final test. Some very high PM2.5 values are probably sensor errors. We kept them because we could not prove it.
