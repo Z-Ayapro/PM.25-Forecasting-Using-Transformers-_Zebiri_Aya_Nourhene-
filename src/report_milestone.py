@@ -155,7 +155,7 @@ One last search on the whole development set (inner temporal split) gave one con
 
 
 def main():
-    body = results("nested CV, 15 trials (ElasticNet 25), at most 60 epochs")[0]; (C.ROOT / "reports/sections/09_models.md").write_text(number(body), encoding="utf-8"); print("section 9 ok")
+    body = results("nested CV, 15 trials (ElasticNet 25), at most 60 epochs")[0]; (C.ROOT / "reports/sections").mkdir(parents=True, exist_ok=True); (C.ROOT / "reports/sections/09_models.md").write_text(number(body), encoding="utf-8"); print("section 9 ok")
 
 
 if __name__ == "__main__": main()

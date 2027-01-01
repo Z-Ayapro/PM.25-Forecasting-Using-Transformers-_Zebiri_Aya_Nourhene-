@@ -293,7 +293,7 @@ A small Transformer forecasts next-day PM2.5 with an RMSE of {a.rmse[T_]:.2f} µ
 # Appendix
 Selected settings for the final test: {'; '.join(f"{N[m]}: " + ', '.join(f'{k} = {v}' for k, v in fz[m]['hyperparameters'].items()) for m in TR)}.
 
-Settings by fold: `hyperparameters.csv`. Library versions: `experiments.csv` and `requirements.txt`. Details by milestone: `Report_Milestone_1_G19.pdf` (data), `Report_Milestone_2_G19.pdf` (models) and `Report_Milestone_3_G19.pdf` (statistics and explainability). Decisions log: `docs/DECISIONS.md`. All files are in `results/{C.BINOME_ID}/`."""
+Settings by fold: `hyperparameters.csv`. Library versions: `experiments.csv` and `requirements.txt`. Details by milestone: `Report_Milestone_1_G19.pdf` (data), `Report_Milestone_2_G19.pdf` (models) and `Report_Milestone_3_G19.pdf` (statistics and explainability). All files are in `results/{C.BINOME_ID}/`."""
     return summary, text
 
 
@@ -301,7 +301,7 @@ M_LEVELS = list(M.LEVELS)
 
 
 def main():
-    summary, text = build(); summary, text = number(summary + "\n\n@@\n\n" + text).split("\n\n@@\n\n"); (C.ROOT / "reports/sections/10_final_report.md").write_text(summary + "\n\n" + text, encoding="utf-8")
+    (C.ROOT / "reports/sections").mkdir(parents=True, exist_ok=True); summary, text = build(); summary, text = number(summary + "\n\n@@\n\n" + text).split("\n\n@@\n\n"); (C.ROOT / "reports/sections/10_final_report.md").write_text(summary + "\n\n" + text, encoding="utf-8")
     B = [Paragraph("Next-day PM2.5 forecasting at Mediterranean stations with a Transformer", ParagraphStyle("t", fontName="DB", fontSize=17, leading=23, textColor=NAVY, spaceAfter=6)), Paragraph("Final technical report. Group G19", ParagraphStyle("s", parent=P0, fontSize=11, leading=15)), Paragraph("Zebiri Aya Nourhene. Supervisor: Ms. Bellatar. Master 1 Data Science, 2026-2027", P0), Spacer(1, 8)] + md(summary) + md(text)
     def deco(c, d): c.setFont("D", 7); c.setFillColor(colors.HexColor("#777777")); c.drawString(1.8 * cm, 1 * cm, "G19, Transformer. Final technical report"); c.drawRightString(A4[0] - 1.8 * cm, 1 * cm, str(d.page))
     SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.5 * cm, bottomMargin=1.6 * cm, title="Next-day PM2.5 forecasting, final report, G19", author="Zebiri Aya Nourhene").build(B, onFirstPage=deco, onLaterPages=deco); print("final report ok")

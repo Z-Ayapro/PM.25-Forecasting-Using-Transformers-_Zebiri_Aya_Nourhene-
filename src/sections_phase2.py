@@ -94,5 +94,6 @@ All features come from the 14 days ending on day t. Absent days are never bridge
 
 The usefulness of each group is measured by the ablation study (milestone 3, `ablation.csv`).
 """
+    (C.ROOT / "reports/sections").mkdir(parents=True, exist_ok=True)
     for k, v in S.items(): (C.ROOT / f"reports/sections/{k}.md").write_text(v, encoding="utf-8")
     print("sections ok")
