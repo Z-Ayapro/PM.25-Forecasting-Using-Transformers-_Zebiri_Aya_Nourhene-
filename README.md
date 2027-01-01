@@ -16,7 +16,7 @@ On the final test, the Transformer has the lowest RMSE (5.24 µg/m³). XGBoost a
 
 The reports are in the reports folder. There is one report for each milestone: Report_Milestone_1_G19.pdf explains the data, Report_Milestone_2_G19.pdf the models, and Report_Milestone_3_G19.pdf the statistical tests and the explanations. Final_Report_G19.pdf brings everything together, so it is the best one to start with. The slides are in presentation/Presentation.pptx.
 
-The notebook PM25_Transformer_G19.ipynb runs the whole project and shows the results step by step.
+The notebook PM25_Transformer_.ipynb runs the whole project and shows the results step by step.
 
 The results are CSV files in results/BXX-YY, and the figures are in the figures folder.
 
@@ -24,7 +24,7 @@ The results are CSV files in results/BXX-YY, and the figures are in the figures 
 
 First, put the three data files (pm25.csv, gee_features_daily.csv and combined_gee_pm25.csv) in the data/raw folder. They are not in the repository.
 
-The easiest way is the notebook: run make setup, open PM25_Transformer_G19.ipynb with the Python of .venv as the kernel, and choose Run All. It takes about 5 minutes, because it uses the trainings that are already saved. It works in a separate folder (notebook_run), so it does not change our results. To repeat all the trainings too, set FROM_ZERO = True in the notebook.
+The easiest way is the notebook: run make setup, open PM25_Transformer_.ipynb with the Python of .venv as the kernel, and choose Run All. It takes about 5 minutes, because it uses the trainings that are already saved. It works in a separate folder (notebook_run), so it does not change our results. To repeat all the trainings too, set FROM_ZERO = True in the notebook.
 
 You can also run these commands in this order: make setup, make eda, make folds, make test, make train, make robustness, make explain, make extras, make stats, make report and make validate. If you do not have make, you can copy the commands from the Makefile. Be patient with make train: it took about 7 hours on our CPU.
 
