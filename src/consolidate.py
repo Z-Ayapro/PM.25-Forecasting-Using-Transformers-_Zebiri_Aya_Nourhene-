@@ -1,5 +1,5 @@
 """Builds results.csv, hyperparameters.csv and experiments.csv from saved runs and predictions. Folds are numbered 0-4 in the official files."""
-import json, platform, subprocess, sys
+import json, platform, shutil, subprocess, sys
 from importlib.metadata import version
 import numpy as np
 import pandas as pd
@@ -85,7 +85,7 @@ def official(src, note):
     O.to_csv(C.RESULTS / "results.csv", index=False, float_format="%.6g")
     H = [dict(model_id=r["model"], model_group=GROUP[r["model"]][0], cv_repetition=0, cv_fold=r["fold"] - 1, config_rank=1, is_selected=True, hyperparameter=k, value=v, scheme=r["scheme"]) for r in runs for k, v in list(r["hyperparameters"].items()) + ([("epochs", r["epoch"]), ("window_size", r["window"])] if r["model"] == "transformer_pm25" else [])]
     H = pd.DataFrame(H); H[H.scheme == "temporal"].drop(columns="scheme").to_csv(C.RESULTS / "hyperparameters.csv", index=False); H.to_csv(C.AUX / "hyperparameters_by_scheme.csv", index=False)
-    git = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=C.ROOT).stdout.strip(); V = json.dumps({p: version(p) for p in ("numpy", "pandas", "scikit-learn", "xgboost", "torch", "optuna")}); import hashlib
+    git = (subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=C.ROOT).stdout.strip() if shutil.which("git") else "") or "unknown"; V = json.dumps({p: version(p) for p in ("numpy", "pandas", "scikit-learn", "xgboost", "torch", "optuna")}); import hashlib
     h = hashlib.sha256(b"".join((C.ROOT / f).read_bytes() for f in ("src/features.py", "src/preprocessing.py", "src/splits.py", "src/train.py", "src/models/transformer.py", "configs/search.json"))).hexdigest()[:12]; st = dict(persistence_pm25="none", elasticnet_pm25="grid", xgb_pm25="random", transformer_pm25="optuna_tpe"); E = []
     for (m, s), q in pd.DataFrame(runs).groupby(["model", "scheme"]): E.append(dict(model_id=m, model_group=GROUP[m][0], description=f"{m}, horizon 1 day, {len(q)} outer folds", pipeline_hash=h, library_versions=V, python_version=platform.python_version(), hardware=HARDWARE, search_strategy=st[m], n_trials=int(q.n_trials.max()) if "n_trials" in q and q.n_trials.notna().any() else 0, search_space_id=f"{GROUP[m][0]}_v1", fold_file=f"folds_{s}.json", start_time=q.started.min(), end_time=q.finished.max(), git_commit=git, notes=note))
     pd.DataFrame(E).to_csv(C.RESULTS / "experiments.csv", index=False); return R, F, S
