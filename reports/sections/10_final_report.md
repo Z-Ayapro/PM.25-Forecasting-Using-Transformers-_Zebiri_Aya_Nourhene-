@@ -341,4 +341,4 @@ A small Transformer forecasts next-day PM2.5 with an RMSE of 5.24 µg/m³ on uns
 # Appendix
 Selected settings for the final test: ElasticNet: alpha = 0.01, l1_ratio = 0.9; XGBoost: n_estimators = 200, learning_rate = 0.01, max_depth = 3, subsample = 0.7; Transformer: d_model = 32, num_heads = 4, num_layers = 1, dropout = 0.0, learning_rate = 0.001.
 
-Settings by fold: `hyperparameters.csv`. Library versions: `experiments.csv` and `requirements.txt`. Details by milestone: `Report_Milestone_1_G19.pdf` (data), `Report_Milestone_2_G19.pdf` (models) and `Report_Milestone_3_G19.pdf` (statistics and explainability). Decisions log: `docs/DECISIONS.md`. All files are in `results/BXX-YY/`.
+Settings by fold: `hyperparameters.csv`. Library versions: `experiments.csv` and `requirements.txt`. Details by milestone: `Report_Milestone_1_G19.pdf` (data), `Report_Milestone_2_G19.pdf` (models) and `Report_Milestone_3_G19.pdf` (statistics and explainability). Decisions log: `docs/PRESENTATION.md`. All files are in `results/BXX-YY/`.
