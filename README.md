@@ -14,7 +14,7 @@ On the final test, the Transformer has the lowest RMSE (5.24 µg/m³). XGBoost a
 
 ## What is in the repository
 
-The reports are in the reports folder. There is one report for each milestone: Report_Milestone_1_G19.pdf explains the data, Report_Milestone_2_G19.pdf the models, and Report_Milestone_3_G19.pdf the statistical tests and the explanations. Final_Report_G19.pdf brings everything together, so it is the best one to start with. The slides are in presentation/Presentation_G19.pptx.
+The reports are in the reports folder. There is one report for each milestone: Report_Milestone_1_G19.pdf explains the data, Report_Milestone_2_G19.pdf the models, and Report_Milestone_3_G19.pdf the statistical tests and the explanations. Final_Report_G19.pdf brings everything together, so it is the best one to start with. The slides are in presentation/Presentation.pptx.
 
 We also built a dashboard to explore the data. To see it, open reports/PM25_Dashboard.html in a browser.
 
