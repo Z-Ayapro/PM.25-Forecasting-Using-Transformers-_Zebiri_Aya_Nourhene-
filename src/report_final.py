@@ -293,7 +293,7 @@ A small Transformer forecasts next-day PM2.5 with an RMSE of {a.rmse[T_]:.2f} µ
 # Appendix
 Selected settings for the final test: {'; '.join(f"{N[m]}: " + ', '.join(f'{k} = {v}' for k, v in fz[m]['hyperparameters'].items()) for m in TR)}.
 
-Settings by fold: `hyperparameters.csv`. Library versions: `experiments.csv` and `requirements.txt`. Details by milestone: `Report_Milestone_1_G19.pdf` (data), `Report_Milestone_2_G19.pdf` (models) and `Report_Milestone_3_G19.pdf` (statistics and explainability). Decisions log: `docs/PRESENTATION.md`. All files are in `results/{C.BINOME_ID}/`."""
+Settings by fold: `hyperparameters.csv`. Library versions: `experiments.csv` and `requirements.txt`. Details by milestone: `Report_Milestone_1_G19.pdf` (data), `Report_Milestone_2_G19.pdf` (models) and `Report_Milestone_3_G19.pdf` (statistics and explainability). Decisions log: `docs/DECISIONS.md`. All files are in `results/{C.BINOME_ID}/`."""
     return summary, text
 
 

@@ -1,4 +1,4 @@
-# Presentation of our decisions
+# Decisions log
 Numbers behind these decisions are in `results/BXX-YY/auxiliary/` and `reports/sections/`.
 
 | # | Issue | Choice | Reason |
